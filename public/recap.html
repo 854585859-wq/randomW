@@ -243,8 +243,8 @@ textarea.cr-input { min-height: 84px; resize: vertical; }
 .cr-scrap-empty-inner { font-family: var(--sc-font); color: var(--sc-red); font-size: 15px; font-weight: 700; line-height: 1.6; text-align: center; }
 .cr-scrap-empty-inner b { font-size: 17px; }
 .cr-scrap-txt { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 6px; }
-.cr-scrap-txt .d { font-family: var(--sc-font); font-weight: 800; font-size: 9px; line-height: 1.1; letter-spacing: -.02em; color: var(--sc-red); word-break: break-word; }
-.cr-scrap-txt .a { font-family: var(--sc-font); font-weight: 800; font-size: 11px; line-height: 1.15; letter-spacing: -.01em; color: var(--sc-red); margin-top: 3px; word-break: break-word; }
+.cr-scrap-txt .d { font-family: var(--sc-font); font-weight: 800; font-size: 16px; line-height: 1.05; letter-spacing: -.02em; color: var(--sc-red); }
+.cr-scrap-txt .a { font-family: var(--sc-font); font-weight: 800; font-size: 11px; line-height: 1.15; letter-spacing: -.01em; color: var(--sc-red); margin-top: 4px; white-space: nowrap; overflow: hidden; }
 .cr-scrap-txt .t { font-family: var(--sc-font); font-weight: 700; font-size: 8px; letter-spacing: .04em; color: var(--sc-red); opacity: .85; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .cr-scrap-scribble { position: absolute; pointer-events: none; z-index: 3; }
@@ -697,6 +697,18 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; heig
     var p = d.split('-'); if (p.length < 3) return d;
     return p[1] + '/' + p[2];
   }
+  function artistFontSize(name) {
+    // 视觉宽度：中文字符≈1，英文/数字/空格≈0.55；据此缩小，保证一行放得下
+    var s = String(name || '');
+    var w = 0;
+    for (var i = 0; i < s.length; i++) w += s.charCodeAt(i) > 255 ? 1 : 0.55;
+    if (w <= 4) return 12;
+    if (w <= 6) return 11;
+    if (w <= 8) return 9.5;
+    if (w <= 10) return 8.5;
+    if (w <= 13) return 7.5;
+    return 7;
+  }
 
   function renderRecap() {
     var list = data.concerts;
@@ -752,7 +764,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; heig
       } else {
         wall += '<div class="cr-scrap-cell"' + attrs + '><div class="cr-scrap-ratio"><div class="cr-scrap-txt">' +
           '<span class="d">' + esc(cell.date) + '</span>' +
-          '<span class="a">' + esc(cell.artist || '（未命名）') + '</span>' +
+          '<span class="a" style="font-size:' + artistFontSize(cell.artist) + 'px">' + esc(cell.artist || '（未命名）') + '</span>' +
           '</div></div></div>';
       }
     });
