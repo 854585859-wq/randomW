@@ -455,13 +455,11 @@
     document.querySelectorAll('.tabbar .tab').forEach(t => t.addEventListener('click', () => switchTab(t.dataset.tab)));
     document.querySelectorAll('.cal-toggle .ct-btn').forEach(b => b.addEventListener('click', () => calMode(b.dataset.calmode)));
 
-    // 初始化
+    // 初始化：固定进入日历页，不读 URL hash（避免旧书签 /venues、#venues 之类把入口带偏）
     (async () => {
       await loadData();
-      const hash = location.hash.replace('#', '');
-      const tab = (hash === 'venues' || hash === 'more' || hash === 'recap') ? hash : 'calendar';
-      switchTab(tab);
-      if (!localStorage.getItem('notrack')) fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: tab === 'venues' ? 'venues' : 'calendar' }) }).catch(() => {});
+      switchTab('calendar');
+      if (!localStorage.getItem('notrack')) fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: 'calendar' }) }).catch(() => {});
     })();
   </script>
 </body>
