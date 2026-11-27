@@ -1,0 +1,1151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2026 我的演唱会年度回忆录</title>
+<meta name="description" content="记录你 2026 年看过的每一场演唱会，生成专属年度总结。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   2026 我的演唱会年度回忆录 · 嵌入 concert-kr.space
+   外壳 UI 跟随主站「粗野排版」风格（Anton + 暖纸底 + 粗边框 + 正红）；
+   导出海报 .cr-scrap 保持独立「照片 dump」风格，见下方 .cr-scrap 区块。
+   ============================================================ */
+.cr-app, .cr-app *, .cr-app *::before, .cr-app *::after { box-sizing: border-box; }
+
+.cr-app {
+  --cr-bg: #F5F1E6;
+  --cr-bg-2: #EDE6D5;
+  --cr-card: #FDFBF7;
+  --cr-ink: #2A2A2A;
+  --cr-ink-2: #666666;
+  --cr-muted: #9ca3af;
+  --cr-line: #E5E1D6;
+  --cr-line-soft: rgba(42,42,42,.10);
+  --cr-accent: #CC3333;
+  --cr-accent-deep: #A82828;
+  --cr-accent-soft: rgba(204,51,51,.10);
+  --cr-gold: #D4AF37;
+  --cr-serif: 'Anton','Noto Sans SC','PingFang SC',sans-serif;
+  --cr-sans: 'Inter','Noto Sans SC','PingFang SC',sans-serif;
+  --cr-radius: 6px;
+
+  position: relative;
+  min-height: 100%;
+  background-color: var(--cr-bg);
+  background-image: radial-gradient(rgba(42,42,42,0.035) 1px, transparent 1px);
+  background-size: 5px 5px;
+  color: var(--cr-ink);
+  font-family: var(--cr-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.cr-app a { color: var(--cr-ink); text-decoration: none; }
+.cr-app button { font-family: inherit; cursor: pointer; }
+.cr-app input, .cr-app textarea, .cr-app select { font-family: inherit; }
+.cr-app img { max-width: 100%; display: block; }
+
+/* ---- 布局骨架 ---- */
+.cr-shell { max-width: 760px; margin: 0 auto; padding: 0 20px 48px; }
+.cr-header { padding: 18px 0 4px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cr-brand { font-family: var(--cr-serif); font-weight: 400; font-size: 1.5rem; letter-spacing: .02em; text-transform: uppercase; }
+.cr-brand em { font-style: normal; color: var(--cr-accent); }
+.cr-nav { display: flex; gap: 8px; }
+.cr-nav button { border: 2px solid var(--cr-ink); border-radius: var(--cr-radius); background: transparent; color: var(--cr-ink);
+  padding: 6px 14px; font-family: var(--cr-serif); font-size: 0.8rem; letter-spacing: .08em; text-transform: uppercase; transition: all .15s; }
+.cr-nav button:hover { border-color: var(--cr-accent); color: var(--cr-accent); }
+.cr-nav button.on { background: var(--cr-ink); color: var(--cr-bg); border-color: var(--cr-ink); }
+
+/* ---- 视图切换 ---- */
+.cr-view { display: none; animation: crFade .3s ease; }
+.cr-view.on { display: block; }
+@keyframes crFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ---- 首页 ---- */
+.cr-hero { padding: 42px 0 24px; }
+.cr-eyebrow { display: inline-block; font-family: var(--cr-serif); font-size: 0.8rem; letter-spacing: .14em;
+  color: var(--cr-card); background: var(--cr-ink); padding: 5px 12px; transform: rotate(-1deg); margin: 0 0 16px; }
+.cr-eyebrow::after { content: ' ✦'; color: var(--cr-accent); }
+.cr-hero h1 { font-family: var(--cr-serif); font-weight: 400; font-size: 40px; line-height: 1.05;
+  letter-spacing: .01em; text-transform: uppercase; margin: 0 0 16px; }
+.cr-hero h1 .cr-num { color: var(--cr-accent); }
+.cr-hero .cr-sub { font-size: 0.95rem; color: var(--cr-ink-2); max-width: 46ch; margin: 0 0 26px; }
+.cr-cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+
+.cr-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 2px solid var(--cr-ink); border-radius: var(--cr-radius); font-family: var(--cr-sans); font-weight: 600;
+  font-size: 0.9rem; padding: 11px 20px; background: transparent; color: var(--cr-ink);
+  letter-spacing: .02em; transition: all .15s; }
+.cr-btn:active { transform: translateY(1px); }
+.cr-btn-primary { background: var(--cr-gold); color: var(--cr-ink); border-color: var(--cr-ink); }
+.cr-btn-primary:hover { background: var(--cr-ink); border-color: var(--cr-ink); color: var(--cr-gold); }
+.cr-btn-ghost { background: transparent; color: var(--cr-ink); }
+.cr-btn-ghost:hover { background: var(--cr-ink); color: var(--cr-bg); }
+.cr-btn-sm { padding: 7px 14px; font-size: 0.82rem; }
+.cr-btn-block { width: 100%; }
+.cr-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.cr-features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 36px 0 0; }
+.cr-feature { background: var(--cr-card); border: 2px solid var(--cr-ink); border-radius: var(--cr-radius);
+  padding: 18px; box-shadow: 4px 4px 0 rgba(42,42,42,.10); }
+.cr-feature .cr-f-ico { font-size: 22px; margin-bottom: 8px; }
+.cr-feature b { display: block; font-family: var(--cr-serif); font-weight: 400; font-size: 0.95rem; letter-spacing: .02em; text-transform: uppercase; margin-bottom: 4px; }
+.cr-feature p { margin: 0; font-size: 0.8rem; color: var(--cr-muted); line-height: 1.5; }
+
+/* ---- 记录页 ---- */
+.cr-page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 26px 0 6px; }
+.cr-page-head h2 { font-family: var(--cr-serif); font-size: 1.9rem; font-weight: 400; margin: 0; text-transform: uppercase;
+  padding-left: 14px; position: relative; }
+.cr-page-head h2::before { content: ''; position: absolute; left: 0; top: .06em; bottom: .06em; width: 6px; background: var(--cr-accent); }
+.cr-page-head .cr-count { color: var(--cr-muted); font-size: 14px; }
+.cr-subline { color: var(--cr-muted); font-size: 0.85rem; margin: 6px 0 18px; }
+
+.cr-list { display: flex; flex-direction: column; gap: 12px; }
+.cr-card { background: var(--cr-card); border: 2px solid var(--cr-ink); border-radius: var(--cr-radius);
+  padding: 16px 16px 16px 18px; display: flex; gap: 14px; align-items: flex-start;
+  box-shadow: 4px 4px 0 rgba(42,42,42,.10); }
+.cr-card .cr-c-photo { width: 54px; height: 54px; border-radius: 6px; object-fit: cover; flex: none;
+  background: var(--cr-bg-2); border: 2px solid var(--cr-ink); }
+.cr-card .cr-c-photo.ph { display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.cr-card .cr-c-main { flex: 1; min-width: 0; }
+.cr-card .cr-c-top { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.cr-card .cr-c-artist { font-family: var(--cr-serif); font-weight: 400; font-size: 1.15rem; letter-spacing: .02em; text-transform: uppercase; }
+.cr-card .cr-c-date { font-size: 0.8rem; color: var(--cr-accent); font-weight: 700; }
+.cr-card .cr-c-meta { font-size: 0.8rem; color: var(--cr-muted); margin-top: 3px; }
+.cr-card .cr-c-tags { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.cr-tag { font-size: 0.68rem; padding: 3px 8px; border-radius: 4px; background: var(--cr-accent-soft); color: var(--cr-accent-deep); font-weight: 600; }
+.cr-tag.gold { background: rgba(212,175,55,.18); color: #8a6a20; }
+.cr-card .cr-c-actions { display: flex; gap: 4px; flex: none; }
+.cr-icon-btn { border: 2px solid transparent; background: transparent; color: var(--cr-muted); width: 32px; height: 32px;
+  border-radius: 6px; font-size: 15px; display: flex; align-items: center; justify-content: center; }
+.cr-icon-btn:hover { border-color: var(--cr-ink); color: var(--cr-ink); }
+.cr-icon-btn.danger:hover { border-color: var(--cr-accent); color: var(--cr-accent); }
+
+.cr-empty { text-align: center; padding: 70px 20px; border: 2px dashed var(--cr-ink); border-radius: var(--cr-radius); }
+.cr-empty .cr-e-ico { font-size: 44px; margin-bottom: 12px; }
+.cr-empty h3 { font-family: var(--cr-serif); font-size: 1.2rem; font-weight: 400; margin: 0 0 8px; text-transform: uppercase; }
+.cr-empty p { color: var(--cr-muted); margin: 0 0 20px; }
+
+.cr-foot-actions { display: flex; justify-content: center; margin-top: 26px; }
+
+/* ---- 表单弹层 ---- */
+.cr-overlay { position: fixed; inset: 0; background: rgba(42,42,42,.4); z-index: 60;
+  display: none; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 24px 14px; }
+.cr-overlay.on { display: flex; }
+.cr-modal { background: var(--cr-card); border: 2px solid var(--cr-ink); border-radius: var(--cr-radius);
+  width: 100%; max-width: 560px; margin: auto 0; padding: 24px; animation: crFade .22s ease; box-shadow: 8px 8px 0 rgba(42,42,42,.18); }
+.cr-modal h3 { font-family: var(--cr-serif); font-size: 1.3rem; font-weight: 400; margin: 0 0 4px; text-transform: uppercase; }
+.cr-modal .cr-modal-sub { color: var(--cr-muted); font-size: 0.8rem; margin: 0 0 18px; }
+
+.cr-field { margin-bottom: 16px; }
+.cr-field label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--cr-ink-2); margin-bottom: 6px; letter-spacing: .02em; }
+.cr-field label .req { color: var(--cr-accent); }
+.cr-field .hint { font-size: 0.72rem; color: var(--cr-muted); margin-top: 4px; }
+.cr-input { width: 100%; border: 2px solid var(--cr-ink); background: var(--cr-card); border-radius: var(--cr-radius);
+  padding: 11px 12px; font-size: 0.9rem; color: var(--cr-ink); }
+.cr-input:focus { outline: none; border-color: var(--cr-accent); box-shadow: 3px 3px 0 var(--cr-accent-soft); }
+.cr-input.err { border-color: var(--cr-accent); }
+textarea.cr-input { min-height: 84px; resize: vertical; }
+.cr-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+
+.cr-lookup { position: relative; }
+.cr-lookup-list { display: none; position: absolute; left: 0; right: 0; top: 100%; z-index: 30;
+  background: var(--cr-card); border: 2px solid var(--cr-ink); border-radius: var(--cr-radius);
+  margin-top: 4px; max-height: 300px; overflow-y: auto; box-shadow: 4px 4px 0 rgba(42,42,42,.12); }
+.cr-lookup-list.on { display: block; }
+.cr-lookup-item { display: flex; flex-direction: column; align-items: flex-start; width: 100%; text-align: left;
+  padding: 10px 12px; border: 0; border-bottom: 1px solid var(--cr-line); background: transparent; cursor: pointer; }
+.cr-lookup-item:last-child { border-bottom: 0; }
+.cr-lookup-item:hover { background: var(--cr-accent-soft); }
+.cr-lookup-item .li-artist { font-family: var(--cr-serif); font-size: 0.95rem; color: var(--cr-ink); text-transform: uppercase; }
+.cr-lookup-item .li-meta { font-size: 0.75rem; color: var(--cr-muted); margin-top: 2px; }
+.cr-lookup-empty { padding: 12px; font-size: 0.8rem; color: var(--cr-muted); }
+
+.cr-check { display: flex; align-items: center; gap: 9px; padding: 10px 12px; border: 2px solid var(--cr-ink);
+  border-radius: var(--cr-radius); background: var(--cr-card); cursor: pointer; }
+.cr-check input { width: 18px; height: 18px; accent-color: var(--cr-accent); cursor: pointer; }
+.cr-check span { font-size: 0.85rem; }
+.cr-check + .cr-check { margin-top: 8px; }
+
+.cr-photo-preview { margin-top: 8px; display: flex; gap: 8px; align-items: center; }
+.cr-photo-preview img { width: 72px; height: 72px; border-radius: 6px; object-fit: cover; border: 2px solid var(--cr-ink); }
+.cr-photo-preview button { border: 0; background: transparent; color: var(--cr-accent); font-size: 0.8rem; }
+
+.cr-modal-foot { display: flex; gap: 10px; margin-top: 20px; }
+.cr-modal-foot .cr-btn { flex: 1; }
+.cr-err-msg { display: none; color: var(--cr-accent); font-size: 0.8rem; margin: 0 0 10px; }
+.cr-err-msg.on { display: block; }
+
+/* ---- 预览页 ---- */
+.cr-stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 20px 0; }
+.cr-stat { background: var(--cr-card); border: 2px solid var(--cr-ink); border-radius: var(--cr-radius);
+  padding: 18px 16px; text-align: center; box-shadow: 4px 4px 0 rgba(42,42,42,.10); }
+.cr-stat b { font-family: var(--cr-serif); font-size: 32px; font-weight: 400; color: var(--cr-accent); display: block; line-height: 1; }
+.cr-stat span { font-size: 0.78rem; color: var(--cr-muted); display: block; margin-top: 6px; }
+
+/* ---- Recap 海报（外壳） ---- */
+.cr-recap-wrap { margin-top: 20px; }
+.cr-recap-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; align-items: center; justify-content: center; }
+
+.cr-poster { width: 100%; max-width: 460px; margin: 0 auto; }
+.cr-poster-inner { width: 100%; }
+
+.cr-recap-layout { display: block; }
+.cr-recap-layout .cr-poster { max-width: 460px; margin: 0 auto; }
+.cr-poster-panel { max-width: 460px; margin: 14px auto 0; background: var(--cr-card); border: 2px solid var(--cr-line); box-shadow: 4px 4px 0 var(--cr-ink); border-radius: var(--cr-radius); padding: 12px 14px; }
+.cr-panel-title { font-family: var(--cr-serif); font-size: 12px; letter-spacing: .02em; margin: 0 0 10px; padding-bottom: 8px; border-bottom: 2px solid var(--cr-line); }
+.cr-panel-row { margin-bottom: 10px; }
+.cr-panel-row > label { display: block; font-size: 0.66rem; color: var(--cr-ink-2); margin-bottom: 6px; font-weight: 600; }
+.cr-panel-row input[type="color"] { width: 100%; height: 30px; padding: 0; border: 2px solid var(--cr-line); border-radius: var(--cr-radius); background: #fff; cursor: pointer; }
+.cr-panel-row select.cr-input { padding: 0 10px; font-size: 0.76rem; height: 34px; }
+.cr-panel-bg { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cr-panel-preview { width: 100%; height: 56px; border: 2px solid var(--cr-line); border-radius: var(--cr-radius); background-size: cover; background-position: center; display: none; margin-top: 8px; }
+.cr-panel-preview.on { display: block; }
+.cr-panel-hint { font-size: 0.62rem; color: var(--cr-muted); line-height: 1.5; margin: 0; }
+.cr-p-none { color: var(--cr-muted); font-size: 0.8rem; padding: 24px; }
+.cr-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.cr-preset { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 8px; background: #fff; border: 2px solid var(--cr-line); border-radius: var(--cr-radius); cursor: pointer; }
+.cr-preset:hover { border-color: var(--cr-accent); }
+.cr-preset-dots { display: flex; gap: 3px; }
+.cr-preset-dots i { width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(0,0,0,.12); }
+.cr-preset-name { font-size: 0.6rem; color: var(--cr-ink-2); font-weight: 600; }
+
+/* ---- 照片 dump 拼贴海报（2026 总结 · 唯一样式） ----
+   配色：米白纸底 + 纯黑白照片（拉对比度）+ 高饱和正红 + 纯黑正文。
+   参考「2024 照片 dump」：极简克制、红字日期、巨型年份、手绘红线。 */
+.cr-scrap {
+  --sc-bg: #F3F3F1; --sc-red: #E60012; --sc-black: #000; --sc-paper: #ECECE8;
+  --sc-font: 'Inter','Helvetica Neue',Helvetica,Arial,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
+  background: var(--sc-bg); color: var(--sc-black); width: 100%;
+  font-family: var(--sc-font);
+  padding: 24px 20px 20px; position: relative;
+  box-shadow: 0 10px 30px rgba(0,0,0,.10);
+}
+.cr-scrap, .cr-scrap * { box-sizing: border-box; }
+.cr-scrap-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+.cr-scrap-eyebrow { font-family: var(--sc-font); font-weight: 700; font-size: 10px; letter-spacing: .22em; color: var(--sc-black); }
+.cr-scrap-total { font-family: var(--sc-font); font-weight: 800; font-size: 10px; letter-spacing: .08em; color: var(--sc-red); }
+
+.cr-scrap-wall { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.cr-scrap-cell { position: relative; overflow: hidden; background: var(--sc-paper); cursor: pointer; display: flex; align-items: center; }
+.cr-scrap-cell:hover { outline: 2px solid var(--sc-red); outline-offset: -2px; }
+.cr-scrap-ratio { position: relative; width: 100%; flex: none; padding-bottom: 133.33%; }
+.cr-scrap-ratio img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.cr-scrap-photo { background: transparent; }
+.cr-scrap-photo .cr-scrap-ratio img { object-fit: contain; object-position: center; }
+.cr-scrap-txt { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 6px; }
+.cr-scrap-txt .d { font-family: var(--sc-font); font-weight: 800; font-size: 9px; line-height: 1.1; letter-spacing: -.02em; color: var(--sc-red); word-break: break-word; }
+.cr-scrap-txt .a { font-family: var(--sc-font); font-weight: 800; font-size: 11px; line-height: 1.15; letter-spacing: -.01em; color: var(--sc-red); margin-top: 3px; word-break: break-word; }
+.cr-scrap-txt .t { font-family: var(--sc-font); font-weight: 700; font-size: 8px; letter-spacing: .04em; color: var(--sc-red); opacity: .85; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.cr-scrap-scribble { position: absolute; pointer-events: none; z-index: 3; }
+.cr-scrap-scribble svg { display: block; overflow: visible; }
+
+.cr-scrap-foot { margin-top: 18px; }
+.cr-scrap-year { font-family: var(--sc-font); font-weight: 900; font-size: 86px; line-height: .8; letter-spacing: -.05em; color: var(--sc-red); text-align: right; }
+.cr-scrap-doodle { margin: 4px 0 10px; text-align: right; color: var(--sc-red); }
+.cr-scrap-doodle svg { display: block; }
+.cr-scrap-msg { margin-top: 12px; font-size: 12px; line-height: 1.7; color: var(--sc-black); text-align: justify; }
+.cr-scrap-handle { margin-top: 8px; font-size: 11px; letter-spacing: .08em; color: var(--sc-red); text-align: right; }
+.cr-scrap-eyebrow, .cr-scrap-msg, .cr-scrap-handle { cursor: text; white-space: pre-wrap; }
+.cr-scrap-eyebrow:hover, .cr-scrap-msg:hover, .cr-scrap-handle:hover,
+.cr-scrap-eyebrow:focus, .cr-scrap-msg:focus, .cr-scrap-handle:focus { outline: 1px dashed var(--sc-red); outline-offset: 2px; }
+
+/* ---- Toast ---- */
+.cr-toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(20px);
+  background: var(--cr-ink); color: var(--cr-card); padding: 11px 20px; border-radius: var(--cr-radius);
+  font-size: 0.85rem; z-index: 100; opacity: 0; pointer-events: none; transition: all .25s; max-width: 88vw; text-align: center; }
+.cr-toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ---- 隐藏滚动条（触摸仍可滚动） ---- */
+html, body { scrollbar-width: none; -ms-overflow-style: none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* ---- 响应式 ---- */
+@media (max-width: 640px) {
+  .cr-hero h1 { font-size: 34px; }
+  .cr-features { grid-template-columns: 1fr; }
+  .cr-stat-grid { grid-template-columns: repeat(2, 1fr); }
+  .cr-grid-2 { grid-template-columns: 1fr; }
+  .cr-shell { padding: 0 14px 40px; }
+  .cr-page-head { padding: 18px 0 4px; }
+  .cr-page-head h2 { font-size: 1.5rem; }
+  .cr-scrap { padding: 16px 12px 14px; }
+  .cr-scrap-year { font-size: 64px; }
+  .cr-scrap-msg { font-size: 11px; }
+  .cr-poster-panel { padding: 10px 12px; }
+  .cr-panel-row input[type="color"] { height: 34px; }
+}
+</style>
+</head>
+<body>
+<div class="cr-app" id="cr2026">
+
+  <div class="cr-shell">
+    <header class="cr-header">
+      <div class="cr-brand">2026 我的演唱会<em>年度回忆录</em></div>
+      <nav class="cr-nav" id="crNav"></nav>
+    </header>
+
+    <!-- ============ 视图：首页 ============ -->
+    <section class="cr-view" id="view-home">
+      <div class="cr-hero">
+        <p class="cr-eyebrow">CONCERT RECAP · 年度总结</p>
+        <h1>把你 <span class="cr-num">2026</span> 看过的每一场演唱会，<br>变成一份专属回忆。</h1>
+        <p class="cr-sub">手动录入这一年看过的演唱会，自动生成属于你的年度数据报告——看了几场、追了谁、去了哪些城市、最难忘的是哪一刻。</p>
+        <div class="cr-cta-row">
+          <button class="cr-btn cr-btn-primary" data-action="start">开始记录 →</button>
+          <button class="cr-btn cr-btn-ghost" data-action="resume" id="btnResume" style="display:none;">继续上次的记录</button>
+        </div>
+      </div>
+      <div class="cr-features">
+        <div class="cr-feature"><div class="cr-f-ico">📊</div><b>数据统计</b><p>场次、艺人、城市、场馆，一眼看懂这一年。</p></div>
+        <div class="cr-feature"><div class="cr-f-ico">💭</div><b>情感记录</b><p>每场最难忘的瞬间、最爱的那首歌。</p></div>
+        <div class="cr-feature"><div class="cr-f-ico">🖼️</div><b>分享海报</b><p>生成高清总结图，发到朋友圈和小红书。</p></div>
+      </div>
+    </section>
+
+    <!-- ============ 视图：记录管理 ============ -->
+    <section class="cr-view" id="view-records">
+      <div class="cr-page-head">
+        <div><h2>我的演唱会记录</h2><p class="cr-subline" id="recordsSubline">还没开始记录，先加一场吧。</p></div>
+        <button class="cr-btn cr-btn-primary cr-btn-sm" data-action="add">+ 添加一场</button>
+      </div>
+      <div class="cr-list" id="recordsList"></div>
+      <div class="cr-foot-actions">
+        <button class="cr-btn cr-btn-primary" data-action="toPreview" id="btnToPreview" style="display:none;">下一步：预览统计 →</button>
+      </div>
+    </section>
+
+    <!-- ============ 视图：数据预览 ============ -->
+    <section class="cr-view" id="view-preview">
+      <div class="cr-page-head">
+        <div><h2>年度数据预览</h2><p class="cr-subline">根据你录入的记录自动统计，生成前先确认一下。</p></div>
+      </div>
+      <div class="cr-stat-grid" id="previewStats"></div>
+      <div class="cr-list" id="previewList"></div>
+      <div class="cr-foot-actions" style="flex-wrap:wrap;">
+        <button class="cr-btn cr-btn-ghost" data-action="backRecords">← 返回修改</button>
+        <button class="cr-btn cr-btn-primary" data-action="generate">生成年度总结 🎉</button>
+      </div>
+    </section>
+
+    <!-- ============ 视图：年度总结 ============ -->
+    <section class="cr-view" id="view-recap">
+      <div class="cr-page-head">
+        <div><h2>你的年度总结</h2><p class="cr-subline">生成照片墙海报，导出图片分享到朋友圈和小红书。</p></div>
+      </div>
+      <div class="cr-recap-wrap">
+        <div class="cr-recap-layout">
+          <div class="cr-poster" id="recapPoster">
+            <div class="cr-poster-inner" id="recapPosterInner"></div>
+          </div>
+          <aside class="cr-poster-panel" id="posterPanel">
+            <div class="cr-panel-title">海报设置</div>
+            <div class="cr-panel-row">
+              <label>🎨 背景颜色</label>
+              <input type="color" id="f_bgColor" value="#F3F3F1">
+            </div>
+            <div class="cr-panel-row">
+              <label>▦ 背景纹理</label>
+              <select class="cr-input" id="f_bgTexture">
+                <option value="">无</option>
+                <option value="dots">点点</option>
+                <option value="grid">格子</option>
+                <option value="diag">斜纹</option>
+                <option value="hstripes">横纹</option>
+              </select>
+            </div>
+            <div class="cr-panel-row">
+              <label>🖼 背景图（优先于颜色）</label>
+              <div class="cr-panel-bg">
+                <input type="file" id="f_bgImage" accept="image/*" hidden>
+                <button class="cr-btn cr-btn-ghost cr-btn-sm" data-action="pickBg">上传</button>
+                <button class="cr-btn cr-btn-ghost cr-btn-sm" data-action="removeBg">移除</button>
+              </div>
+              <div class="cr-panel-preview" id="bgPreview"></div>
+            </div>
+            <div class="cr-panel-row">
+              <label>🎨 文字颜色</label>
+              <input type="color" id="f_textColor" value="#E60012">
+            </div>
+            <div class="cr-panel-row">
+              <label>🖊 深色文字</label>
+              <input type="color" id="f_textDark" value="#000000">
+            </div>
+            <div class="cr-panel-row">
+              <label>▦ 文字框背景</label>
+              <input type="color" id="f_cellBg" value="#ECECE8">
+            </div>
+            <div class="cr-panel-row">
+              <label>🎨 推荐配色</label>
+              <div class="cr-presets" id="presetList"></div>
+            </div>
+            <div class="cr-panel-row">
+              <label>✍️ 字体</label>
+              <select class="cr-input" id="f_font">
+                <option value="">默认（Inter）</option>
+                <option value="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC','Helvetica Neue',Arial,sans-serif">黑体</option>
+                <option value="'Songti SC','SimSun','Noto Serif SC',Georgia,'Times New Roman',serif">宋体（衬线）</option>
+                <option value="Georgia,'Times New Roman','Songti SC','SimSun',serif">Georgia 衬线</option>
+                <option value="'Courier New',Courier,'Songti SC','SimSun',monospace">Courier 等宽</option>
+                <option value="'Anton','Arial Black','PingFang SC','Microsoft YaHei',sans-serif">Anton 标题</option>
+                <option value="'Kaiti SC','KaiTi','STKaiti','Noto Serif SC',serif">楷体（文艺）</option>
+              </select>
+            </div>
+            <p class="cr-panel-hint">改动实时保存。点击海报里的任意格子或文字可直接编辑内容。</p>
+          </aside>
+        </div>
+        <div class="cr-recap-toolbar">
+          <button class="cr-btn cr-btn-primary cr-btn-sm" data-action="exportPNG">⬇ 导出图片</button>
+          <button class="cr-btn cr-btn-ghost cr-btn-sm" data-action="backRecords">编辑记录</button>
+          <button class="cr-btn cr-btn-ghost cr-btn-sm" data-action="restart" style="color:var(--cr-accent);">重新开始</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ 表单弹层 ============ -->
+  <div class="cr-overlay" id="formOverlay">
+    <div class="cr-modal">
+      <h3 id="formTitle">添加一场演唱会</h3>
+      <p class="cr-modal-sub" id="formSub">带 <span style="color:var(--cr-accent);">*</span> 为必填项。</p>
+      <p class="cr-err-msg" id="formError"></p>
+      <form id="concertForm" novalidate>
+        <input type="hidden" id="f_id">
+
+        <div class="cr-field cr-lookup">
+          <label>🔍 从演出库搜索</label>
+          <input class="cr-input" id="f_lookup" type="text" placeholder="输入艺人 / 场馆名，从库里快速选择…" autocomplete="off">
+          <div class="cr-lookup-list" id="lookupList"></div>
+        </div>
+
+        <div class="cr-grid-2">
+          <div class="cr-field">
+            <label>艺人 / 团体名称 <span class="req">*</span></label>
+            <input class="cr-input" id="f_artist" type="text" placeholder="如：TAEYEON / 泰妍">
+          </div>
+          <div class="cr-field">
+            <label>演唱会 / 巡演名称</label>
+            <input class="cr-input" id="f_tour" type="text" placeholder="如：The Tense 巡演">
+          </div>
+        </div>
+
+        <div class="cr-grid-2">
+          <div class="cr-field">
+            <label>演出日期 <span class="req">*</span></label>
+            <input class="cr-input" id="f_date" type="date">
+          </div>
+          <div class="cr-field">
+            <label>演出城市</label>
+            <input class="cr-input" id="f_city" type="text" placeholder="如：首尔">
+          </div>
+        </div>
+
+        <div class="cr-field">
+          <label>演出场馆</label>
+          <input class="cr-input" id="f_venue" type="text" placeholder="如：KSPO DOME">
+        </div>
+
+        <div class="cr-field">
+          <label>演出海报 / 现场照片</label>
+          <input class="cr-input" id="f_photo" type="file" accept="image/*">
+          <div class="cr-photo-preview" id="photoPreview" style="display:none;">
+            <img id="photoPreviewImg" alt="">
+            <button type="button" data-action="removePhoto">移除照片</button>
+          </div>
+        </div>
+
+        <div class="cr-field">
+          <label>备注</label>
+          <input class="cr-input" id="f_remark" type="text" placeholder="其他想记下来的（选填）">
+        </div>
+
+        <div class="cr-modal-foot">
+          <button type="button" class="cr-btn cr-btn-ghost" data-action="closeForm">取消</button>
+          <button type="submit" class="cr-btn cr-btn-primary">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ 删除确认弹层 ============ -->
+  <div class="cr-overlay" id="confirmOverlay">
+    <div class="cr-modal" style="max-width:400px;">
+      <h3>删除这条记录？</h3>
+      <p class="cr-modal-sub" id="confirmText">删除后无法恢复。</p>
+      <div class="cr-modal-foot">
+        <button class="cr-btn cr-btn-ghost" data-action="closeConfirm">取消</button>
+        <button class="cr-btn cr-btn-primary" data-action="confirmDelete" style="background:var(--cr-accent);">确认删除</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="cr-toast" id="crToast"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= 常量 ================= */
+  var LS_KEY = 'cr2026_recap_v1';
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+  /* ================= 数据 ================= */
+  var data = load();
+  var pendingDeleteId = null;
+  var photoDataUrl = '';
+  var editingId = null;
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      if (!raw) return { concerts: [] };
+      var d = JSON.parse(raw);
+      if (!d || !Array.isArray(d.concerts)) return { concerts: [] };
+      return d;
+    } catch (e) { return { concerts: [] }; }
+  }
+  function save() {
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify(data));
+    } catch (e) {
+      toast('保存失败：本地存储空间不足，请移除部分照片后重试');
+    }
+  }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  /* ================= 演出库搜索 ================= */
+  var libraryConcerts = null;
+  function ensureLibrary(cb) {
+    if (libraryConcerts) { cb(); return; }
+    fetch('/api/concerts').then(function (r) { return r.json(); }).then(function (list) {
+      libraryConcerts = Array.isArray(list) ? list : [];
+      cb();
+    }).catch(function () { libraryConcerts = []; cb(); });
+  }
+  function renderLookup(q) {
+    var box = $('#lookupList');
+    if (!q) { box.innerHTML = ''; box.classList.remove('on'); return; }
+    var kw = q.toLowerCase();
+    var hits = libraryConcerts.filter(function (c) {
+      return (c.artist || '').toLowerCase().indexOf(kw) >= 0 ||
+             (c.venue_name || '').toLowerCase().indexOf(kw) >= 0;
+    }).slice(0, 8);
+    if (!hits.length) {
+      box.innerHTML = '<div class="cr-lookup-empty">没有匹配的演出，可手动填写下方字段</div>';
+      box.classList.add('on'); return;
+    }
+    box.innerHTML = hits.map(function (c) {
+      return '<button type="button" class="cr-lookup-item" data-action="pickLibrary" data-id="' + esc(c.id) + '">' +
+        '<span class="li-artist">' + esc(c.artist) + '</span>' +
+        '<span class="li-meta">' + esc(c.date || '') + (c.venue_name ? ' · ' + esc(c.venue_name) : '') + '</span>' +
+      '</button>';
+    }).join('');
+    box.classList.add('on');
+  }
+  function pickLibrary(id) {
+    var c = libraryConcerts.find(function (x) { return String(x.id) === String(id); });
+    if (!c) return;
+    $('#f_artist').value = c.artist || '';
+    $('#f_date').value = c.date || '';
+    $('#f_venue').value = c.venue_name || '';
+    $('#f_lookup').value = '';
+    renderLookup('');
+    toast('已填入「' + (c.artist || '') + '」，可继续补充照片和心情');
+  }
+
+  /* ================= 视图路由 ================= */
+  var NAV = [
+    ['records', '记录'],
+    ['recap', '总结']
+  ];
+  function buildNav() {
+    var el = $('#crNav'); el.innerHTML = '';
+    NAV.forEach(function (n) {
+      var b = document.createElement('button');
+      b.textContent = n[1];
+      b.dataset.action = 'goto:' + n[0];
+      el.appendChild(b);
+    });
+  }
+  function show(name) {
+    if (name === 'preview' && data.concerts.length === 0) { toast('请先添加至少一场记录'); show('records'); return; }
+    if (name === 'recap' && data.concerts.length === 0) { toast('请先添加至少一场记录'); show('records'); return; }
+    $$('.cr-view').forEach(function (v) { v.classList.remove('on'); });
+    var target = $('#view-' + name);
+    if (target) target.classList.add('on');
+    $$('.cr-nav button').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.action === 'goto:' + name);
+    });
+    window.scrollTo(0, 0);
+    if (name === 'records') renderRecords();
+    if (name === 'preview') renderPreview();
+    if (name === 'recap') renderRecap();
+    if (name === 'home') renderHome();
+  }
+  function renderHome() {
+    $('#btnResume').style.display = data.concerts.length ? '' : 'none';
+    $('#btnResume').textContent = '继续上次的记录（' + data.concerts.length + ' 场）';
+  }
+
+  /* ================= 工具 ================= */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function fmtDate(d) {
+    if (!d) return '';
+    var p = d.split('-'); if (p.length < 3) return d;
+    return (+p[1]) + '月' + (+p[2]) + '日';
+  }
+  function monthKey(d) { return d ? d.slice(0, 7) : ''; }
+  function monthLabel(ym) { var p = ym.split('-'); return (+p[1]) + '月'; }
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('#crToast'); t.textContent = msg; t.classList.add('on');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('on'); }, 2400);
+  }
+
+  /* ================= 统计 ================= */
+  function computeStats(list) {
+    if (!list || !list.length) return null;
+    var total = list.length;
+
+    var sorted = list.slice().sort(function (a, b) { return (a.date || '').localeCompare(b.date || ''); });
+    var artists = uniq(sorted.map(function (c) { return (c.artist || '').trim(); }).filter(Boolean));
+    var cities = uniq(sorted.map(function (c) { return (c.city || '').trim(); }).filter(Boolean));
+    var venues = uniq(sorted.map(function (c) { return (c.venue || '').trim(); }).filter(Boolean));
+
+    return { total: total, artists: artists, cities: cities, venues: venues, sorted: sorted };
+  }
+  function uniq(arr) { return arr.filter(function (v, i) { return arr.indexOf(v) === i; }); }
+
+  /* ================= 记录列表渲染 ================= */
+  function renderRecords() {
+    var list = data.concerts.slice().sort(function (a, b) { return (a.date || '').localeCompare(b.date || ''); });
+    var wrap = $('#recordsList');
+    var sub = $('#recordsSubline');
+    var btn = $('#btnToPreview');
+    if (!list.length) {
+      sub.textContent = '还没开始记录，先加一场吧。';
+      btn.style.display = 'none';
+      wrap.innerHTML = '<div class="cr-empty"><div class="cr-e-ico">🎤</div><h3>还没有任何记录</h3><p>点击上方「添加一场」，把你 2026 看过的第一场演唱会记下来。</p><button class="cr-btn cr-btn-primary" data-action="add">+ 添加第一场</button></div>';
+      return;
+    }
+    sub.textContent = '共 ' + list.length + ' 场记录 · 点击卡片可编辑';
+    btn.style.display = '';
+    wrap.innerHTML = list.map(function (c) {
+      var photo = c.photo ? '<img class="cr-c-photo" src="' + esc(c.photo) + '" alt="">'
+        : '<div class="cr-c-photo ph">🎵</div>';
+      var meta = [c.city, c.venue, c.show].filter(Boolean).join(' · ');
+      return '<div class="cr-card">' + photo +
+        '<div class="cr-c-main">' +
+          '<div class="cr-c-top"><span class="cr-c-artist">' + esc(c.artist || '（未命名）') + '</span>' +
+          '<span class="cr-c-date">' + fmtDate(c.date) + '</span></div>' +
+          (c.tour ? '<div style="font-size:14px;color:var(--cr-ink-2);">' + esc(c.tour) + '</div>' : '') +
+          (meta ? '<div class="cr-c-meta">' + esc(meta) + '</div>' : '') +
+        '</div>' +
+        '<div class="cr-c-actions">' +
+          '<button class="cr-icon-btn" data-action="edit" data-id="' + c.id + '" title="编辑">✎</button>' +
+          '<button class="cr-icon-btn danger" data-action="delete" data-id="' + c.id + '" title="删除">🗑</button>' +
+        '</div></div>';
+    }).join('');
+  }
+
+  /* ================= 预览渲染 ================= */
+  function renderPreview() {
+    var s = computeStats(data.concerts);
+    $('#previewStats').innerHTML =
+      statCell(s.total, '场演唱会') +
+      statCell(s.artists.length, '位艺人/团体') +
+      statCell(s.cities.length || 0, '个城市') +
+      statCell(s.venues.length || 0, '个场馆');
+    var list = data.concerts.slice().sort(function (a, b) { return (a.date || '').localeCompare(b.date || ''); });
+    $('#previewList').innerHTML = list.map(function (c) {
+      return '<div class="cr-card" style="border-left-color:var(--cr-gold);">' +
+        '<div class="cr-c-main"><div class="cr-c-top"><span class="cr-c-artist">' + esc(c.artist || '（未命名）') + '</span>' +
+        '<span class="cr-c-date">' + fmtDate(c.date) + '</span></div>' +
+        '<div class="cr-c-meta">' + esc([c.city, c.venue].filter(Boolean).join(' · ')) + '</div></div></div>';
+    }).join('');
+  }
+  function statCell(n, label) {
+    return '<div class="cr-stat"><b>' + n + '</b><span>' + label + '</span></div>';
+  }
+
+  /* ================= Recap 渲染（照片 dump · 黑白红拼贴） ================= */
+  var SCRIBBLES = [
+    '<svg width="70" height="22" viewBox="0 0 70 22"><path d="M2 12 C10 4 18 20 28 12 S46 4 56 12 S64 20 68 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    '<svg width="46" height="46" viewBox="0 0 46 46"><ellipse cx="23" cy="23" rx="17" ry="15" fill="none" stroke="currentColor" stroke-width="1.6" transform="rotate(-10 23 23)" stroke-dasharray="58 5 22 5"/></svg>',
+    '<svg width="56" height="34" viewBox="0 0 56 34"><path d="M3 18 C20 14 34 22 44 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M40 10 L46 16 L40 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    '<svg width="56" height="30" viewBox="0 0 56 30"><path d="M3 4 L14 22 L24 6 L34 24 L44 8 L52 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  ];
+
+  function fmtDateMD(d) {
+    if (!d) return '';
+    var p = d.split('-'); if (p.length < 3) return d;
+    return p[1] + '/' + p[2];
+  }
+
+  function renderRecap() {
+    var list = data.concerts;
+    if (!list.length) {
+      $('#recapPosterInner').innerHTML = '<p class="cr-p-none">请先添加至少一场记录。</p>';
+      return;
+    }
+    var s = computeStats(list);
+    $('#recapPosterInner').innerHTML = buildScrapHTML(s, s.sorted);
+    fitScrapPhotosNow();
+  }
+
+  // 照片框按图片真实宽高比自适应（竖版 2:3≈150%、横版 16:9≈56% 都能贴合，不再强行裁切）
+  function fitScrapPhotosNow() {
+    $$('#recapPosterInner .cr-scrap-ratio img[data-fit]').forEach(fitOnePhoto);
+  }
+  function fitOnePhoto(img) {
+    var nw = img.naturalWidth, nh = img.naturalHeight;
+    if (!nw || !nh) return;
+    var ratio = nh / nw;
+    if (ratio < 0.6) ratio = 0.6;
+    if (ratio > 1.8) ratio = 1.8;
+    img.parentNode.style.paddingBottom = (ratio * 100).toFixed(2) + '%';
+  }
+
+  function buildScrapHTML(s, sorted) {
+    // 图片（4:3 彩色）与文字块（日期）穿插：偶数场「图→字」、奇数场「字→图」，2 列网格自然错落
+    var cells = [];
+    var rev = false;
+    sorted.forEach(function (c, idx) {
+      if (idx % 3 === 0) rev = !rev;
+      var photo = c.photo ? { kind: 'photo', img: c.photo, id: c.id } : null;
+      var txt = { kind: 'txt', id: c.id, date: fmtDateMD(c.date), artist: c.artist };
+      if (rev) { cells.push(txt); if (photo) cells.push(photo); }
+      else { if (photo) cells.push(photo); cells.push(txt); }
+    });
+
+    var wall = '';
+    cells.forEach(function (cell) {
+      var attrs = ' data-action="editConcert" data-id="' + esc(cell.id) + '" title="点击编辑这场"';
+      if (cell.kind === 'photo') {
+        wall += '<div class="cr-scrap-cell cr-scrap-photo"' + attrs + '><div class="cr-scrap-ratio"><img src="' + esc(cell.img) + '" alt="" data-fit></div></div>';
+      } else {
+        wall += '<div class="cr-scrap-cell"' + attrs + '><div class="cr-scrap-ratio"><div class="cr-scrap-txt">' +
+          '<span class="d">' + esc(cell.date) + '</span>' +
+          '<span class="a">' + esc(cell.artist || '（未命名）') + '</span>' +
+          '</div></div></div>';
+      }
+    });
+
+    var artistsTxt = s.artists.join('、');
+    var poster = data.poster || {};
+    var eyebrow = poster.eyebrow || 'MY CONCERT RECAP';
+    var handle = (poster.handle == null) ? '@今天也想看演唱会' : poster.handle;
+    var defaultMsg = '2026 年，' + s.total + ' 场演唱会，' + s.artists.length + ' 位艺人、' + s.cities.length + ' 座城市。' +
+      (artistsTxt ? '看了 ' + artistsTxt + '，' : '') + '谢谢音乐，谢谢每一次奔赴。';
+    var msg = (poster.msg && poster.msg.trim()) ? poster.msg : defaultMsg;
+
+    var textColor = poster.textColor || '#E60012';
+    var textDark = poster.textDark || '#000000';
+    var cellBg = poster.cellBg || '#ECECE8';
+    var bgColor = poster.bgColor || '#F3F3F1';
+    var bgTexture = poster.bgTexture || '';
+    var bgImage = poster.bgImage || '';
+    var styleParts = [];
+    if (textColor !== '#E60012') styleParts.push('--sc-red:' + textColor);
+    if (textDark !== '#000000') styleParts.push('--sc-black:' + textDark);
+    if (cellBg !== '#ECECE8') styleParts.push('--sc-paper:' + cellBg);
+    if (poster.font) styleParts.push('--sc-font:' + poster.font);
+    if (bgImage) {
+      styleParts.push('background-image:linear-gradient(rgba(255,255,255,.66),rgba(255,255,255,.66)),url(' + bgImage + ')');
+      styleParts.push('background-size:cover');
+      styleParts.push('background-position:center');
+    } else {
+      if (bgColor !== '#F3F3F1') styleParts.push('background-color:' + bgColor);
+      var TEX = {
+        dots: ['radial-gradient(rgba(42,42,42,0.07) 1px, transparent 1px)', '6px 6px'],
+        grid: ['linear-gradient(rgba(42,42,42,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(42,42,42,0.06) 1px, transparent 1px)', '16px 16px'],
+        diag: ['repeating-linear-gradient(45deg, rgba(42,42,42,0.05) 0, rgba(42,42,42,0.05) 1px, transparent 1px, transparent 9px)', 'auto'],
+        hstripes: ['repeating-linear-gradient(0deg, rgba(42,42,42,0.05) 0, rgba(42,42,42,0.05) 1px, transparent 1px, transparent 9px)', 'auto']
+      };
+      var tex = TEX[bgTexture];
+      if (tex) {
+        styleParts.push('background-image:' + tex[0]);
+        if (tex[1] !== 'auto') styleParts.push('background-size:' + tex[1]);
+      }
+    }
+    var styleAttr = styleParts.length ? ' style="' + styleParts.join(';') + '"' : '';
+
+    return '<div class="cr-scrap"' + styleAttr + '>' +
+      '<div class="cr-scrap-head"><span class="cr-scrap-eyebrow" contenteditable="true" data-field="eyebrow">' + esc(eyebrow) + '</span>' +
+      '<span class="cr-scrap-total">' + s.total + ' SHOWS</span></div>' +
+      '<div class="cr-scrap-wall">' + wall + '</div>' +
+      '<div class="cr-scrap-foot">' +
+        '<div class="cr-scrap-year">2026</div>' +
+        '<div class="cr-scrap-doodle">' + SCRIBBLES[0] + '</div>' +
+        '<div class="cr-scrap-msg" contenteditable="true" data-field="msg">' + esc(msg) + '</div>' +
+        '<div class="cr-scrap-handle" contenteditable="true" data-field="handle">' + esc(handle) + '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  /* ================= 表单 ================= */
+  function openForm(id) {
+    editingId = id || null;
+    photoDataUrl = '';
+    var f = $('#concertForm'); f.reset();
+    $('#formError').classList.remove('on');
+    $('#photoPreview').style.display = 'none';
+    $('#lookupList').innerHTML = ''; $('#lookupList').classList.remove('on');
+
+    if (id) {
+      var c = data.concerts.find(function (x) { return x.id === id; });
+      if (!c) return;
+      $('#formTitle').textContent = '编辑这场演唱会';
+      $('#formSub').innerHTML = '修改后点击保存即可更新。';
+      $('#f_id').value = c.id;
+      $('#f_artist').value = c.artist || '';
+      $('#f_tour').value = c.tour || '';
+      $('#f_date').value = c.date || '';
+      $('#f_city').value = c.city || '';
+      $('#f_venue').value = c.venue || '';
+      $('#f_remark').value = c.remark || '';
+      if (c.photo) { photoDataUrl = c.photo; showPhotoPreview(); }
+    } else {
+      $('#formTitle').textContent = '添加一场演唱会';
+      $('#formSub').innerHTML = '带 <span style="color:var(--cr-accent);">*</span> 为必填项。';
+      $('#f_id').value = '';
+    }
+    $('#formOverlay').classList.add('on');
+    setTimeout(function () { $('#f_artist').focus(); }, 60);
+  }
+  function closeForm() { $('#formOverlay').classList.remove('on'); }
+  function showPhotoPreview() {
+    if (!photoDataUrl) { $('#photoPreview').style.display = 'none'; return; }
+    $('#photoPreviewImg').src = photoDataUrl;
+    $('#photoPreview').style.display = 'flex';
+  }
+
+  function submitForm(e) {
+    e.preventDefault();
+    var artist = $('#f_artist').value.trim();
+    var date = $('#f_date').value;
+    $('#formError').classList.remove('on');
+    $('#f_artist').classList.remove('err'); $('#f_date').classList.remove('err');
+
+    if (!artist) { $('#f_artist').classList.add('err'); showErr('请填写艺人 / 团体名称'); return; }
+    if (!date) { $('#f_date').classList.add('err'); showErr('请选择演出日期'); return; }
+
+    var rec = {
+      id: editingId || uid(),
+      artist: artist,
+      tour: $('#f_tour').value.trim(),
+      date: date,
+      city: $('#f_city').value.trim(),
+      venue: $('#f_venue').value.trim(),
+      photo: photoDataUrl,
+      remark: $('#f_remark').value.trim()
+    };
+
+    if (editingId) {
+      var idx = data.concerts.findIndex(function (x) { return x.id === editingId; });
+      if (idx >= 0) data.concerts[idx] = rec;
+      toast('已更新');
+    } else {
+      data.concerts.push(rec);
+      toast('已添加「' + artist + '」');
+    }
+    save();
+    closeForm();
+    renderRecords();
+    renderRecap();
+  }
+  function showErr(msg) { var el = $('#formError'); el.textContent = msg; el.classList.add('on'); }
+
+  /* ================= 照片压缩 ================= */
+  function handlePhoto(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      var img = new Image();
+      img.onload = function () {
+        var maxW = 1400;
+        var scale = Math.min(1, maxW / img.width);
+        var w = Math.round(img.width * scale), hh = Math.round(img.height * scale);
+        var cv = document.createElement('canvas'); cv.width = w; cv.height = hh;
+        var ctx = cv.getContext('2d'); ctx.drawImage(img, 0, 0, w, hh);
+        photoDataUrl = cv.toDataURL('image/jpeg', 0.92);
+        showPhotoPreview();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  /* ================= 导出 / 导入 ================= */
+  function exportJSON() {
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    downloadBlob(blob, 'concert-recap-2026.json');
+    toast('已导出 JSON');
+  }
+  function importJSON(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      try {
+        var d = JSON.parse(ev.target.result);
+        if (!d || !Array.isArray(d.concerts)) throw new Error('bad');
+        data = d;
+        save();
+        renderRecords();
+        toast('导入成功，共 ' + data.concerts.length + ' 场');
+      } catch (err) { toast('导入失败：文件格式不正确'); }
+    };
+    reader.readAsText(file);
+  }
+  function downloadBlob(blob, name) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 300);
+  }
+
+  function exportPNG() {
+    if (typeof html2canvas === 'undefined') {
+      toast('导出组件加载中，请稍后再试（需联网加载 html2canvas）'); return;
+    }
+    var poster = $('#recapPosterInner');
+    if (!poster || !poster.querySelector('.cr-scrap')) {
+      toast('总结还没有生成，请先点击「生成年度总结」'); return;
+    }
+    var btn = $('[data-action="exportPNG"]');
+    var old = btn.textContent;
+    btn.disabled = true; btn.textContent = '生成中…';
+    html2canvas(poster, {
+      scale: 4,
+      useCORS: true,
+      backgroundColor: null,
+      logging: false
+    }).then(function (canvas) {
+      var a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = '我的演唱会年度回忆录-2026.png';
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { a.remove(); }, 300);
+      toast('图片已导出');
+    }).catch(function (err) {
+      console.error(err);
+      toast('导出失败，请重试');
+    }).finally(function () {
+      btn.disabled = false; btn.textContent = old;
+    });
+  }
+
+  /* ================= 删除确认 ================= */
+  function askDelete(id) {
+    var c = data.concerts.find(function (x) { return x.id === id; });
+    pendingDeleteId = id;
+    $('#confirmText').textContent = '将删除「' + (c ? c.artist : '') + '」这条记录，删除后无法恢复。';
+    $('#confirmOverlay').classList.add('on');
+  }
+  function confirmDelete() {
+    if (!pendingDeleteId) return;
+    data.concerts = data.concerts.filter(function (x) { return x.id !== pendingDeleteId; });
+    pendingDeleteId = null;
+    save();
+    $('#confirmOverlay').classList.remove('on');
+    renderRecords();
+    toast('已删除');
+  }
+
+  /* ================= 重新开始 ================= */
+  function restart() {
+    if (!window.confirm('确定要清空全部记录、重新开始吗？此操作无法撤销。')) return;
+    data = { concerts: [] };
+    save();
+    renderRecords();
+    show('records');
+    toast('已清空，重新开始吧');
+  }
+
+  /* ================= 海报设置（背景图 / 文字颜色 / 文字框背景） ================= */
+  function applyPosterPrefs() {
+    var p = data.poster || {};
+    $('#f_textColor').value = p.textColor || '#E60012';
+    $('#f_textDark').value = p.textDark || '#000000';
+    $('#f_cellBg').value = p.cellBg || '#ECECE8';
+    $('#f_font').value = p.font || '';
+    $('#f_bgColor').value = p.bgColor || '#F3F3F1';
+    $('#f_bgTexture').value = p.bgTexture || '';
+    var bg = p.bgImage || '';
+    $('#bgPreview').style.backgroundImage = bg ? 'url(' + bg + ')' : '';
+    $('#bgPreview').classList.toggle('on', !!bg);
+    renderPresets();
+  }
+  function setPosterColor(key, val) {
+    data.poster = data.poster || {};
+    data.poster[key] = val;
+    save();
+    renderRecap();
+  }
+  /* ================= 推荐配色 ================= */
+  function hexRGB(h) {
+    h = (h || '').replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var n = parseInt(h, 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function rgbHex(r, g, b) {
+    return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+  }
+  function mixHex(a, b, t) {
+    var A = hexRGB(a), B = hexRGB(b);
+    return rgbHex(Math.round(A[0] + (B[0] - A[0]) * t), Math.round(A[1] + (B[1] - A[1]) * t), Math.round(A[2] + (B[2] - A[2]) * t));
+  }
+  var PRESETS = [
+    { name: '暖橙×墨青', bg: '#E1EFFA', cell: '#6CABC8', text: '#FF5321', dark: '#0B1C1E' },
+    { name: '绯红×青绿', bg: '#E2E2C4', cell: '#5AABA9', text: '#C92F1C', dark: '#146466' },
+    { name: '米黄×蓝', bg: '#E7D7B4', text: '#0078F0' },
+    { name: '棕×青', bg: '#665544', text: '#26A6C4' },
+    { name: '灰蓝×橙', bg: '#8AA9C9', text: '#EA7945' }
+  ];
+  function renderPresets() {
+    var el = $('#presetList');
+    if (!el) return;
+    el.innerHTML = PRESETS.map(function (p, i) {
+      var dots = [p.bg, p.cell || mixHex(p.bg, '#ffffff', 0.55), p.text];
+      if (p.dark) dots.push(p.dark);
+      var dotsHtml = dots.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('');
+      return '<button type="button" class="cr-preset" data-action="applyPreset" data-id="' + i + '">' +
+        '<span class="cr-preset-dots">' + dotsHtml + '</span>' +
+        '<span class="cr-preset-name">' + p.name + '</span></button>';
+    }).join('');
+  }
+  function applyPreset(idx) {
+    var pre = PRESETS[idx];
+    if (!pre) return;
+    data.poster = data.poster || {};
+    data.poster.bgColor = pre.bg;
+    data.poster.textColor = pre.text;
+    data.poster.cellBg = pre.cell || mixHex(pre.bg, '#ffffff', 0.55);
+    if (pre.dark) data.poster.textDark = pre.dark; else delete data.poster.textDark;
+    data.poster.bgImage = '';
+    data.poster.bgTexture = '';
+    save();
+    renderRecap();
+    applyPosterPrefs();
+  }
+  function handleBgPhoto(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      var img = new Image();
+      img.onload = function () {
+        var maxW = 1600;
+        var scale = Math.min(1, maxW / img.width);
+        var w = Math.round(img.width * scale), hh = Math.round(img.height * scale);
+        var cv = document.createElement('canvas'); cv.width = w; cv.height = hh;
+        var ctx = cv.getContext('2d'); ctx.drawImage(img, 0, 0, w, hh);
+        data.poster = data.poster || {};
+        data.poster.bgImage = cv.toDataURL('image/jpeg', 0.9);
+        save();
+        renderRecap();
+        applyPosterPrefs();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+  function removeBg() {
+    data.poster = data.poster || {};
+    data.poster.bgImage = '';
+    save();
+    renderRecap();
+    applyPosterPrefs();
+    $('#f_bgImage').value = '';
+  }
+
+  /* ================= 事件绑定 ================= */
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-action]') : null;
+    if (!el) return;
+    var action = el.dataset.action;
+    var id = el.dataset.id;
+
+    if (action === 'start') { show('records'); }
+    else if (action === 'resume') { show('records'); }
+    else if (action === 'add') { openForm(null); }
+    else if (action === 'edit') { openForm(id); }
+    else if (action === 'delete') { askDelete(id); }
+    else if (action === 'toPreview') { show('preview'); }
+    else if (action === 'backRecords') { show('records'); }
+    else if (action === 'generate') { show('recap'); }
+    else if (action === 'closeForm') { closeForm(); }
+    else if (action === 'closeConfirm') { $('#confirmOverlay').classList.remove('on'); }
+    else if (action === 'confirmDelete') { confirmDelete(); }
+    else if (action === 'exportPNG') { exportPNG(); }
+    else if (action === 'restart') { restart(); }
+    else if (action === 'pickLibrary') { pickLibrary(id); }
+    else if (action === 'editConcert') { openForm(id); }
+    else if (action === 'removePhoto') { photoDataUrl = ''; $('#f_photo').value = ''; showPhotoPreview(); }
+    else if (action === 'pickBg') { $('#f_bgImage').click(); }
+    else if (action === 'removeBg') { removeBg(); }
+    else if (action === 'applyPreset') { applyPreset(parseInt(id, 10)); }
+    else if (action.indexOf('goto:') === 0) { show(action.slice(5)); }
+  });
+
+  $('#concertForm').addEventListener('submit', submitForm);
+  $('#f_photo').addEventListener('change', function (e) { handlePhoto(e.target.files[0]); });
+  $('#f_lookup').addEventListener('input', function (e) {
+    ensureLibrary(function () { renderLookup(e.target.value.trim()); });
+  });
+  $('#f_bgImage').addEventListener('change', function (e) {
+    handleBgPhoto(e.target.files[0]);
+    e.target.value = '';
+  });
+  $('#f_textColor').addEventListener('input', function (e) { setPosterColor('textColor', e.target.value); });
+  $('#f_textDark').addEventListener('input', function (e) { setPosterColor('textDark', e.target.value); });
+  $('#f_cellBg').addEventListener('input', function (e) { setPosterColor('cellBg', e.target.value); });
+  $('#f_font').addEventListener('change', function (e) { setPosterColor('font', e.target.value); });
+  $('#f_bgColor').addEventListener('input', function (e) { setPosterColor('bgColor', e.target.value); });
+  $('#f_bgTexture').addEventListener('change', function (e) { setPosterColor('bgTexture', e.target.value); });
+
+  $$('.cr-overlay').forEach(function (ov) {
+    ov.addEventListener('click', function (e) { if (e.target === ov) ov.classList.remove('on'); });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { closeForm(); $('#confirmOverlay').classList.remove('on'); }
+  });
+  document.addEventListener('load', function (e) {
+    var t = e.target;
+    if (t && t.tagName === 'IMG' && t.hasAttribute && t.hasAttribute('data-fit')) fitOnePhoto(t);
+  }, true);
+  document.addEventListener('focusout', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-field]') : null;
+    if (!el) return;
+    var field = el.dataset.field;
+    var val = el.innerText.trim();
+    data.poster = data.poster || {};
+    data.poster[field] = val;
+    save();
+    setTimeout(renderRecap, 0);
+  });
+
+  /* ================= 初始化 ================= */
+  buildNav();
+  applyPosterPrefs();
+  show('recap');
+})();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+</body>
+</html>

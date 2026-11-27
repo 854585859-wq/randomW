@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css?v=24">
+  <link rel="stylesheet" href="/css/style.css?v=26">
 </head>
 <body>
 
@@ -18,6 +18,7 @@
       <nav class="topbar-links desktop-nav">
         <a href="#" data-tab="calendar" class="active">日历</a>
         <a href="#" data-tab="venues">场馆</a>
+        <a href="#" data-tab="recap">2026总结</a>
         <a href="#" data-tab="more">更多</a>
       </nav>
     </div>
@@ -68,6 +69,11 @@
       </div>
     </div>
 
+    <!-- 2026 总结视图：嵌入年度回忆录工具 -->
+    <div id="viewRecap" class="hidden">
+      <iframe src="/recap.html" class="recap-frame" title="2026 年度回忆录"></iframe>
+    </div>
+
     <!-- 更多视图 -->
     <div id="viewMore" class="hidden">
       <span class="section-label">更多</span>
@@ -103,6 +109,7 @@
   <nav class="tabbar" id="tabbar">
     <div class="tab active" data-tab="calendar">日历</div>
     <div class="tab" data-tab="venues">场馆</div>
+    <div class="tab" data-tab="recap">2026总结</div>
     <div class="tab" data-tab="more">更多</div>
   </nav>
 
@@ -425,6 +432,7 @@
       currentTab = tab;
       document.getElementById('viewCalendar').classList.toggle('hidden', tab !== 'calendar');
       document.getElementById('viewVenues').classList.toggle('hidden', tab !== 'venues');
+      document.getElementById('viewRecap').classList.toggle('hidden', tab !== 'recap');
       document.getElementById('viewMore').classList.toggle('hidden', tab !== 'more');
 
       document.querySelectorAll('.topbar-links a').forEach(a => a.classList.toggle('active', a.dataset.tab === tab));
@@ -451,7 +459,7 @@
     (async () => {
       await loadData();
       const hash = location.hash.replace('#', '');
-      const tab = (hash === 'venues' || hash === 'more') ? hash : 'calendar';
+      const tab = (hash === 'venues' || hash === 'more' || hash === 'recap') ? hash : 'calendar';
       switchTab(tab);
       if (!localStorage.getItem('notrack')) fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: tab === 'venues' ? 'venues' : 'calendar' }) }).catch(() => {});
     })();

@@ -85,6 +85,7 @@ app.get('/notrack', (_req, res) => {
 // Serve public HTML pages
 app.get('/', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 app.get('/venues', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'venues.html')));
+app.get('/recap', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'recap.html')));
 app.get('/admin', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'admin', 'login.html')));
 app.get('/admin/dashboard', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'admin', 'dashboard.html')));
 

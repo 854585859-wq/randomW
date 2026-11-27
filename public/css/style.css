@@ -533,3 +533,16 @@ a { color: var(--ink); text-decoration: none; }
   .modal { max-width: 100%; margin: 0 0.5rem; }
   .btn { min-height: 38px; }
 }
+
+/* ---------- 2026 总结 iframe ---------- */
+.recap-frame {
+  width: 100%;
+  height: calc(100vh - 130px);
+  height: calc(100dvh - 130px);
+  border: 0;
+  display: block;
+  background: #F5F1E6;
+}
+@media (max-width: 640px) {
+  .recap-frame { height: calc(100vh - 120px); height: calc(100dvh - 120px); }
+}

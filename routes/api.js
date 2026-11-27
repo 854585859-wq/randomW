@@ -125,22 +125,31 @@ apiRouter.post('/user-feedback', async (req, res) => {
     if (!message || !message.trim()) {
       return res.status(400).json({ error: '消息内容不能为空' });
     }
+    const msg = message.trim();
+
+    // 去重：相同内容 24h 内只推送一次（省 Server酱 额度）；入库 + 邮件照常
+    const sinceISO = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const { data: dup } = await supabase.from('feedback')
+      .select('id').eq('message', msg).gte('created_at', sinceISO).limit(1);
+
     // Store in DB
     await supabase.from('feedback').insert({
       name: (name || '').trim(),
       email: (email || '').trim(),
-      message: message.trim(),
+      message: msg,
       page: page || '',
     });
     // Also send email
     sendFeedbackEmail({ name, email, message, page });
 
-    // 微信推送站长（用户反馈即时提醒，不阻塞响应）
-    const pageLabel = page === 'calendar' ? '演唱会日历' : page === 'venues' ? '场馆档期' : (page || '未知页面');
-    notify(
-      `📮 用户反馈 — ${pageLabel}`,
-      `姓名：${name || '未提供'}\n邮箱：${email || '未提供'}\n来源页面：${pageLabel}\n\n${message.trim()}`,
-    ).catch(() => {});
+    // 微信推送站长（用户反馈即时提醒，不阻塞响应）；相同内容 24h 内只推一次
+    if (!dup || dup.length === 0) {
+      const pageLabel = page === 'calendar' ? '演唱会日历' : page === 'venues' ? '场馆档期' : (page || '未知页面');
+      notify(
+        `📮 用户反馈 — ${pageLabel}`,
+        `姓名：${name || '未提供'}\n邮箱：${email || '未提供'}\n来源页面：${pageLabel}\n\n${msg}`,
+      ).catch(() => {});
+    }
 
     res.json({ success: true });
   } catch (err) {
