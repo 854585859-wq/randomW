@@ -243,7 +243,7 @@ textarea.cr-input { min-height: 84px; resize: vertical; }
 .cr-scrap-empty-inner { font-family: var(--sc-font); color: var(--sc-red); font-size: 15px; font-weight: 700; line-height: 1.6; text-align: center; }
 .cr-scrap-empty-inner b { font-size: 17px; }
 .cr-scrap-txt { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 6px; }
-.cr-scrap-txt .d { font-family: var(--sc-font); font-weight: 800; font-size: 16px; line-height: 1.05; letter-spacing: -.02em; color: var(--sc-red); }
+.cr-scrap-txt .d { font-family: var(--sc-font); font-weight: 800; font-size: 16px; line-height: 1.05; letter-spacing: -.02em; color: var(--sc-red); white-space: nowrap; overflow: hidden; }
 .cr-scrap-txt .a { font-family: var(--sc-font); font-weight: 800; font-size: 11px; line-height: 1.15; letter-spacing: -.01em; color: var(--sc-red); margin-top: 4px; white-space: nowrap; overflow: hidden; }
 .cr-scrap-txt .t { font-family: var(--sc-font); font-weight: 700; font-size: 8px; letter-spacing: .04em; color: var(--sc-red); opacity: .85; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -710,6 +710,28 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; heig
     return 7;
   }
 
+  // 文字块（日期 + 艺人名）真实测量后逐级缩小，保证任何长度都一行放得下、不被裁切
+  function fitTextCellsNow() {
+    $$('#recapPosterInner .cr-scrap-txt').forEach(function (txt) {
+      shrinkToFit(txt.querySelector('.d'), 16);
+      shrinkToFit(txt.querySelector('.a'), 11);
+    });
+  }
+  function shrinkToFit(el, max) {
+    if (!el) return;
+    el.style.fontSize = max + 'px';
+    // 让浏览器布局，再按实际溢出逐级缩小，直到塞进父容器一行
+    while (el.scrollWidth > el.clientWidth + 1 && max > 5) {
+      max -= 0.5;
+      el.style.fontSize = max + 'px';
+    }
+  }
+  // 字体（Inter 等）异步加载完成后宽度会变，重测一次；窗口尺寸变化时也重测
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(fitTextCellsNow);
+  }
+  window.addEventListener('resize', fitTextCellsNow);
+
   function renderRecap() {
     var list = data.concerts;
     if (!list.length) {
@@ -729,6 +751,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; heig
     var s = computeStats(list);
     $('#recapPosterInner').innerHTML = buildScrapHTML(s, s.sorted);
     fitScrapPhotosNow();
+    fitTextCellsNow();
   }
 
   // 照片框按图片真实宽高比自适应（竖版 2:3≈150%、横版 16:9≈56% 都能贴合，不再强行裁切）
@@ -764,7 +787,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; heig
       } else {
         wall += '<div class="cr-scrap-cell"' + attrs + '><div class="cr-scrap-ratio"><div class="cr-scrap-txt">' +
           '<span class="d">' + esc(cell.date) + '</span>' +
-          '<span class="a" style="font-size:' + artistFontSize(cell.artist) + 'px">' + esc(cell.artist || '（未命名）') + '</span>' +
+          '<span class="a">' + esc(cell.artist || '（未命名）') + '</span>' +
           '</div></div></div>';
       }
     });
