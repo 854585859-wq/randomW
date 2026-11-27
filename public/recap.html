@@ -203,6 +203,9 @@ textarea.cr-input { min-height: 84px; resize: vertical; }
 .cr-panel-row > label { display: block; font-size: 0.66rem; color: var(--cr-ink-2); margin-bottom: 6px; font-weight: 600; }
 .cr-panel-row input[type="color"] { width: 100%; height: 30px; padding: 0; border: 2px solid var(--cr-line); border-radius: var(--cr-radius); background: #fff; cursor: pointer; }
 .cr-panel-row select.cr-input { padding: 0 10px; font-size: 0.76rem; height: 34px; }
+.cr-seg { display: flex; gap: 6px; }
+.cr-seg .cr-btn { flex: 1; padding: 8px 6px; font-size: 0.8rem; }
+.cr-seg .cr-btn.on { background: var(--cr-accent); color: #fff; border-color: var(--cr-accent); }
 .cr-panel-bg { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .cr-panel-preview { width: 100%; height: 56px; border: 2px solid var(--cr-line); border-radius: var(--cr-radius); background-size: cover; background-position: center; display: none; margin-top: 8px; }
 .cr-panel-preview.on { display: block; }
@@ -259,6 +262,36 @@ textarea.cr-input { min-height: 84px; resize: vertical; }
 .cr-scrap-eyebrow, .cr-scrap-msg, .cr-scrap-handle { cursor: text; white-space: pre-wrap; }
 .cr-scrap-eyebrow:hover, .cr-scrap-msg:hover, .cr-scrap-handle:hover,
 .cr-scrap-eyebrow:focus, .cr-scrap-msg:focus, .cr-scrap-handle:focus { outline: 1px dashed var(--sc-red); outline-offset: 2px; }
+
+/* ---- 版式2：杂志拼贴（3:4，适合小红书）----
+   自由错落 + 随机布局 + 日期编号 + 大标题 + 几何装饰，配色复用 --sc-* 主题变量 */
+.cr-scrap2 {
+  --sc-bg: #F3F3F1; --sc-red: #E60012; --sc-black: #000; --sc-paper: #ECECE8;
+  --sc-font: 'Inter','Helvetica Neue',Helvetica,Arial,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
+  background: var(--sc-bg); color: var(--sc-black); width: 100%;
+  aspect-ratio: 3 / 4; position: relative; overflow: hidden;
+  font-family: var(--sc-font);
+  box-shadow: 0 10px 30px rgba(0,0,0,.10);
+}
+.cr-scrap2, .cr-scrap2 * { box-sizing: border-box; }
+.cr-scrap2 .c2-aux { position: absolute; font-family: var(--sc-font); font-weight: 700; font-size: 9px; letter-spacing: .22em; color: var(--sc-black); }
+.cr-scrap2 .c2-total { font-weight: 800; letter-spacing: .08em; color: var(--sc-red); }
+.cr-scrap2 .c2-title { position: absolute; }
+.cr-scrap2 .c2-year { display: block; font-family: Georgia,'Times New Roman','Songti SC','SimSun',serif; font-weight: 800; font-size: 64px; line-height: .94; letter-spacing: -.03em; color: var(--sc-red); }
+.cr-scrap2 .c2-recap { display: block; font-family: var(--sc-font); font-weight: 800; font-size: 13px; letter-spacing: .32em; color: var(--sc-red); margin-top: 10px; }
+.cr-scrap2 .c2-photo { position: absolute; background: transparent; cursor: pointer; }
+.cr-scrap2 .c2-photo:hover { outline: 2px solid var(--sc-red); outline-offset: -2px; }
+.cr-scrap2 .c2-photo .cr-scrap-ratio { position: relative; width: 100%; padding-bottom: 100%; }
+.cr-scrap2 .c2-photo .cr-scrap-ratio img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; object-position: center; display: block; }
+.cr-scrap2 .c2-date { position: absolute; font-family: var(--sc-font); font-weight: 800; font-size: 12px; letter-spacing: -.01em; color: var(--sc-red); white-space: nowrap; }
+.cr-scrap2 .c2-deco-square { position: absolute; background: var(--sc-red); }
+.cr-scrap2 .c2-deco-dot { position: absolute; border-radius: 50%; background: var(--sc-red); }
+.cr-scrap2 .c2-deco-line { position: absolute; background: var(--sc-red); }
+.cr-scrap2 .c2-tape { position: absolute; background: var(--sc-red); opacity: .35; }
+.cr-scrap2 .c2-msg { position: absolute; font-family: var(--sc-font); font-size: 11px; line-height: 1.6; color: var(--sc-black); text-align: justify; cursor: text; white-space: pre-wrap; }
+.cr-scrap2 .c2-handle { position: absolute; font-family: var(--sc-font); font-size: 10px; letter-spacing: .08em; color: var(--sc-red); cursor: text; white-space: pre-wrap; }
+.cr-scrap2 .c2-msg:hover, .cr-scrap2 .c2-handle:hover,
+.cr-scrap2 .c2-msg:focus, .cr-scrap2 .c2-handle:focus { outline: 1px dashed var(--sc-red); outline-offset: 2px; }
 
 /* ---- Toast ---- */
 .cr-toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(20px);
@@ -352,6 +385,13 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; heig
           <aside class="cr-poster-panel" id="posterPanel">
             <div class="cr-panel-title">海报设置</div>
             <div class="cr-panel-row">
+              <label>📐 版式</label>
+              <div class="cr-seg" id="layoutSeg">
+                <button type="button" class="cr-btn cr-btn-sm" data-action="setLayout" data-layout="grid">版式1 · 网格</button>
+                <button type="button" class="cr-btn cr-btn-sm" data-action="setLayout" data-layout="collage">版式2 · 拼贴</button>
+              </div>
+            </div>
+            <div class="cr-panel-row">
               <label>🎨 背景颜色</label>
               <input type="color" id="f_bgColor" value="#F3F3F1">
             </div>
@@ -406,6 +446,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; heig
           </aside>
         </div>
         <div class="cr-recap-toolbar">
+          <button class="cr-btn cr-btn-ghost cr-btn-sm" data-action="regenerateLayout" id="btnRegenLayout" style="display:none;">🎲 重新生成布局</button>
           <button class="cr-btn cr-btn-primary cr-btn-sm" data-action="exportPNG">⬇ 导出图片</button>
           <button class="cr-btn cr-btn-ghost cr-btn-sm" data-action="backRecords">编辑记录</button>
           <button class="cr-btn cr-btn-ghost cr-btn-sm" data-action="restart" style="color:var(--cr-accent);">重新开始</button>
@@ -749,9 +790,49 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; heig
       return;
     }
     var s = computeStats(list);
+    var isCollage = !!(data.poster && data.poster.layout === 'collage');
+    if (isCollage) {
+      ensurePhotoRatios(list, function () {
+        $('#recapPosterInner').innerHTML = buildCollageHTML(s, s.sorted);
+        fitScrapPhotosNow();
+        syncLayoutUI();
+      });
+      return;
+    }
     $('#recapPosterInner').innerHTML = buildScrapHTML(s, s.sorted);
     fitScrapPhotosNow();
     fitTextCellsNow();
+    syncLayoutUI();
+  }
+
+  // 版式切换 / 重新生成按钮的可见与高亮状态
+  function syncLayoutUI() {
+    var isCollage = !!(data.poster && data.poster.layout === 'collage');
+    var seg = $('#layoutSeg');
+    if (seg) {
+      $$('#layoutSeg [data-layout]').forEach(function (b) {
+        b.classList.toggle('on', b.dataset.layout === (isCollage ? 'collage' : 'grid'));
+      });
+    }
+    var regen = $('#btnRegenLayout');
+    if (regen) regen.style.display = isCollage ? '' : 'none';
+  }
+
+  function setLayout(layout) {
+    data.poster = data.poster || {};
+    data.poster.layout = (layout === 'collage') ? 'collage' : 'grid';
+    save();
+    renderRecap();
+    toast(layout === 'collage' ? '已切换为版式2 · 拼贴' : '已切换为版式1 · 网格');
+  }
+
+  function regenerateLayout() {
+    data.poster = data.poster || {};
+    data.poster.layout = 'collage';
+    data.poster.collageSeed = Math.floor(Math.random() * 1e9);
+    save();
+    renderRecap();
+    toast('已重新生成布局');
   }
 
   // 照片框按图片真实宽高比自适应（竖版 2:3≈150%、横版 16:9≈56% 都能贴合，不再强行裁切）
@@ -842,6 +923,295 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; heig
         '<div class="cr-scrap-handle" contenteditable="true" data-field="handle">' + esc(handle) + '</div>' +
       '</div>' +
     '</div>';
+  }
+
+  /* ================= 版式2：杂志拼贴（3:4） ================= */
+  // 坐标统一用「% 空间」：x/y ∈ 0–100，照片高 = 宽 × 宽高比 × 3/4（画布 3:4）
+  var photoRatioCache = {}; // id -> { src, ratio }
+
+  function mulberry32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function c2rand(rnd, a, b) { return a + rnd() * (b - a); }
+  function c2hPct(wPct, ratio) { return wPct * ratio * 0.75; }
+
+  function ensurePhotoRatios(list, cb) {
+    var need = list.filter(function (c) {
+      return c.photo && (!photoRatioCache[c.id] || photoRatioCache[c.id].src !== c.photo);
+    });
+    if (!need.length) { cb(); return; }
+    var pending = need.length;
+    need.forEach(function (c) {
+      var img = new Image();
+      img.onload = function () {
+        var r = (img.naturalWidth && img.naturalHeight) ? (img.naturalHeight / img.naturalWidth) : 1.25;
+        if (r < 0.6) r = 0.6; if (r > 1.8) r = 1.8;
+        photoRatioCache[c.id] = { src: c.photo, ratio: r };
+        if (--pending === 0) cb();
+      };
+      img.onerror = function () { photoRatioCache[c.id] = { src: c.photo, ratio: 1.25 }; if (--pending === 0) cb(); };
+      img.src = c.photo;
+    });
+  }
+
+  function c2rectOverlap(a, b) {
+    var ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+    var oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+    if (ox <= 0 || oy <= 0) return 0;
+    return ox * oy;
+  }
+  function c2overlapRatio(a, b) {
+    var o = c2rectOverlap(a, b);
+    if (o <= 0) return 0;
+    return o / Math.min(a.w * a.h, b.w * b.h);
+  }
+  function c2boxHitsZones(box, strategy, margin) {
+    for (var i = 0; i < strategy.avoid.length; i++) {
+      var z = strategy.avoid[i];
+      var t = { x: z.x - margin, y: z.y - margin, w: z.w + margin * 2, h: z.h + margin * 2 };
+      if (c2rectOverlap(box, t) > 0) return true;
+    }
+    return false;
+  }
+
+  function c2strategy(seed, n) {
+    var rnd = mulberry32(seed);
+    var side = rnd() < 0.7 ? 'right' : 'left';
+    var titleBox = side === 'right'
+      ? { x: 65, y: 15, w: 32, h: 38 }
+      : { x: 3, y: 15, w: 32, h: 38 };
+    var area = { x1: 3.5, y1: 7, x2: 96.5, y2: 94 };
+    // 底部文字区（寄语 + 署名）与标题一起列为照片/装饰避让区
+    var footerMsg = { x: 2, y: 74, w: 64, h: 23 };
+    var footerHandle = { x: 55, y: 91.5, w: 43, h: 7 };
+    return { side: side, titleBox: titleBox, area: area, avoid: [titleBox, footerMsg, footerHandle] };
+  }
+
+  function c2sizeClass(rnd) {
+    var r = rnd();
+    if (r < 0.2) return 'small';
+    if (r < 0.82) return 'standard';
+    return 'large';
+  }
+  function c2dayLabel(c) {
+    var p = (c.date || '').split('-');
+    if (p.length < 3) return '';
+    return '(' + String(parseInt(p[2], 10)) + ')';
+  }
+
+  function c2candidates(strategy, w, h, rnd) {
+    var list = [];
+    for (var gy = strategy.area.y1; gy <= strategy.area.y2 - h; gy += 2.5) {
+      for (var gx = strategy.area.x1; gx <= strategy.area.x2 - w; gx += 2.5) {
+        list.push({ x: gx + c2rand(rnd, -1, 1), y: gy + c2rand(rnd, -1, 1) });
+      }
+    }
+    for (var i = list.length - 1; i > 0; i--) {
+      var j = Math.floor(rnd() * (i + 1));
+      var t = list[i]; list[i] = list[j]; list[j] = t;
+    }
+    return list;
+  }
+
+  function c2placeOne(placed, strategy, w, h, ratio, rnd) {
+    var cands = c2candidates(strategy, w, h, rnd);
+    var best = null, bestOv = Infinity;
+    for (var k = 0; k < cands.length; k++) {
+      var box = { x: cands[k].x, y: cands[k].y, w: w, h: h, ratio: ratio };
+      if (box.x < strategy.area.x1 || box.y < strategy.area.y1 || box.x + box.w > strategy.area.x2 || box.y + box.h > strategy.area.y2) continue;
+      if (c2boxHitsZones(box, strategy, 6)) continue;
+      var ov = 0;
+      for (var j = 0; j < placed.length; j++) ov = Math.max(ov, c2overlapRatio(box, placed[j]));
+      if (ov < 0.001) return box;
+      if (ov < bestOv) { bestOv = ov; best = box; }
+    }
+    return best;
+  }
+
+  function placeCollagePhotos(photos, seed, strategy) {
+    var rnd = mulberry32((seed ^ 0x9E3779B9) >>> 0);
+    var n = photos.length;
+    // 基础宽随照片数收缩：3 张大、7 张中、15 张以下常规、20 张小
+    var base = n <= 3 ? 28 : n <= 7 ? 23 : n <= 15 ? 18 : 14;
+
+    // 先定尺寸，再按大图优先摆放（装箱更稳）
+    var items = photos.map(function (c, i) {
+      var ratio = (photoRatioCache[c.id] && photoRatioCache[c.id].ratio) || 1.25;
+      var clazz = c2sizeClass(rnd);
+      if (n <= 3) clazz = 'large';
+      if (i === 0 && n >= 4 && rnd() < 0.5) clazz = 'large';
+      var mult = clazz === 'small' ? 0.8 : clazz === 'large' ? 1.25 : 1.0;
+      var w = base * mult + c2rand(rnd, -0.8, 0.8);
+      return { c: c, ratio: ratio, w: w, h: c2hPct(w, ratio) };
+    });
+    items.sort(function (a, b) { return b.w - a.w; });
+
+    var placed = [];
+    items.forEach(function (it) {
+      var box = c2placeOne(placed, strategy, it.w, it.h, it.ratio, rnd);
+      if (!box) { // 实在放不下就缩小 15% 再试一次
+        var w2 = it.w * 0.85, h2 = c2hPct(w2, it.ratio);
+        box = c2placeOne(placed, strategy, w2, h2, it.ratio, rnd);
+      }
+      box = box || { x: strategy.area.x1, y: strategy.area.y1, w: it.w, h: it.h, ratio: it.ratio };
+      box.id = it.c.id; box.img = it.c.photo; box.day = c2dayLabel(it.c);
+      placed.push(box);
+    });
+    return placed;
+  }
+
+  function collageDateLabels(placed, seed) {
+    var rnd = mulberry32((seed ^ 0xABCD1234) >>> 0);
+    return placed.map(function (box) {
+      if (!box.day) return null;
+      var corner = Math.floor(rnd() * 4);
+      var w = 9, h = 3.4;
+      var x, y;
+      if (corner === 0) { x = box.x - 1; y = box.y - 4.6; }
+      else if (corner === 1) { x = box.x + box.w - w + 1; y = box.y - 4.6; }
+      else if (corner === 2) { x = box.x - 1; y = box.y + box.h + 1.2; }
+      else { x = box.x + box.w - w + 1; y = box.y + box.h + 1.2; }
+      x = Math.max(1, Math.min(95, x));
+      y = Math.max(1, Math.min(96, y));
+      return { id: box.id, text: box.day, x: x, y: y };
+    }).filter(Boolean);
+  }
+
+  function c2decoSpot(rnd, placed, strategy, size) {
+    for (var a = 0; a < 30; a++) {
+      var x = c2rand(rnd, 3.5, 96.5 - size);
+      var y = c2rand(rnd, 5, 95 - size);
+      var box = { x: x, y: y, w: size, h: size };
+      if (c2boxHitsZones(box, strategy, 3)) continue;
+      var ok = true;
+      for (var j = 0; j < placed.length; j++) if (c2overlapRatio(box, placed[j]) > 0.04) { ok = false; break; }
+      if (ok) return box;
+    }
+    return null;
+  }
+
+  function collageDecorations(seed, n, placed, strategy) {
+    var rnd = mulberry32((seed ^ 0xDEADBEEF) >>> 0);
+    var decos = [];
+    // 几何方块为主
+    var squares = Math.min(n + 2, 12);
+    for (var i = 0; i < squares; i++) {
+      var size = c2rand(rnd, 1.6, 3.2);
+      var spot = c2decoSpot(rnd, placed, strategy, size);
+      if (spot) decos.push({ type: 'square', x: spot.x, y: spot.y, w: size, h: size });
+    }
+    // 少量小圆点 / 短横线
+    var dots = Math.min(2 + Math.floor(n / 6), 5);
+    for (var d = 0; d < dots; d++) {
+      var s2 = c2rand(rnd, 0.9, 1.6);
+      var sp = c2decoSpot(rnd, placed, strategy, s2);
+      if (sp) decos.push({ type: (d % 2 === 0 ? 'dot' : 'line'), x: sp.x, y: sp.y, w: s2, h: s2 });
+    }
+    // 胶带：压在 1-2 张照片边角（半透明）
+    var tapes = n >= 3 ? 2 : 1;
+    for (var t = 0; t < tapes && placed.length; t++) {
+      var pb = placed[Math.floor(rnd() * placed.length)];
+      var tw = c2rand(rnd, 9, 14), th = c2rand(rnd, 2.2, 3);
+      var tx = pb.x + pb.w / 2 - tw / 2;
+      var ty = t === 0 ? pb.y - th / 2 : pb.y + pb.h - th / 2;
+      decos.push({ type: 'tape', x: tx, y: ty, w: tw, h: th });
+    }
+    return decos;
+  }
+
+  function collageYear(sorted) {
+    for (var i = 0; i < sorted.length; i++) {
+      var p = (sorted[i].date || '').split('-');
+      if (p.length >= 1 && p[0]) return p[0];
+    }
+    return '2026';
+  }
+
+  function collageStyleAttr(poster) {
+    poster = poster || {};
+    var parts = [];
+    if ((poster.textColor || '#E60012') !== '#E60012') parts.push('--sc-red:' + poster.textColor);
+    if ((poster.textDark || '#000000') !== '#000000') parts.push('--sc-black:' + poster.textDark);
+    if ((poster.cellBg || '#ECECE8') !== '#ECECE8') parts.push('--sc-paper:' + poster.cellBg);
+    if (poster.font) parts.push('--sc-font:' + poster.font);
+    var bgImage = poster.bgImage || '';
+    if (bgImage) {
+      parts.push('background-image:linear-gradient(rgba(255,255,255,.66),rgba(255,255,255,.66)),url(' + bgImage + ')');
+      parts.push('background-size:cover');
+      parts.push('background-position:center');
+    } else {
+      if ((poster.bgColor || '#F3F3F1') !== '#F3F3F1') parts.push('background-color:' + poster.bgColor);
+      var TEX = {
+        dots: ['radial-gradient(rgba(42,42,42,0.07) 1px, transparent 1px)', '6px 6px'],
+        grid: ['linear-gradient(rgba(42,42,42,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(42,42,42,0.06) 1px, transparent 1px)', '16px 16px'],
+        diag: ['repeating-linear-gradient(45deg, rgba(42,42,42,0.05) 0, rgba(42,42,42,0.05) 1px, transparent 1px, transparent 9px)', 'auto'],
+        hstripes: ['repeating-linear-gradient(0deg, rgba(42,42,42,0.05) 0, rgba(42,42,42,0.05) 1px, transparent 1px, transparent 9px)', 'auto']
+      };
+      var tex = TEX[poster.bgTexture || ''];
+      if (tex) {
+        parts.push('background-image:' + tex[0]);
+        if (tex[1] !== 'auto') parts.push('background-size:' + tex[1]);
+      }
+    }
+    return parts.length ? ' style="' + parts.join(';') + '"' : '';
+  }
+
+  function buildCollageHTML(s, sorted) {
+    var poster = data.poster || {};
+    if (poster.collageSeed == null) { poster.collageSeed = Math.floor(Math.random() * 1e9); save(); }
+    var seed = poster.collageSeed >>> 0;
+    var photos = sorted.filter(function (c) { return c.photo; });
+    var strategy = c2strategy(seed, photos.length);
+    var placed = placeCollagePhotos(photos, seed, strategy);
+    var year = collageYear(sorted);
+
+    var eyebrow = poster.eyebrow || 'MY CONCERT RECAP';
+    var handle = (poster.handle == null) ? '@今天也想看演唱会' : poster.handle;
+    var artistsTxt = s.artists.join('、');
+    var defaultMsg = year + ' 年，' + s.total + ' 场演唱会，' + s.artists.length + ' 位艺人、' + s.cities.length + ' 座城市。' +
+      (artistsTxt ? '看了 ' + artistsTxt + '，' : '') + '谢谢音乐，谢谢每一次奔赴。';
+    var msg = (poster.msg && poster.msg.trim()) ? poster.msg : defaultMsg;
+
+    var titleX = strategy.titleBox.x + 2;
+    var titleY = strategy.titleBox.y + 2;
+
+    var html = '<div class="cr-scrap2"' + collageStyleAttr(poster) + '>';
+    html += '<span class="c2-aux" style="left:3.5%;top:3.2%;" contenteditable="true" data-field="eyebrow">' + esc(eyebrow) + '</span>';
+    html += '<span class="c2-aux c2-total" style="right:3.5%;top:3.2%;">' + s.total + ' SHOWS</span>';
+
+    placed.forEach(function (box) {
+      html += '<div class="c2-photo" style="left:' + box.x.toFixed(2) + '%;top:' + box.y.toFixed(2) + '%;width:' + box.w.toFixed(2) + '%;" data-action="editConcert" data-id="' + esc(box.id) + '" title="点击编辑这场">' +
+        '<div class="cr-scrap-ratio"><img src="' + esc(box.img) + '" alt="" data-fit></div></div>';
+    });
+
+    collageDateLabels(placed, seed).forEach(function (lb) {
+      html += '<span class="c2-date" style="left:' + lb.x.toFixed(2) + '%;top:' + lb.y.toFixed(2) + '%;">' + esc(lb.text) + '</span>';
+    });
+
+    collageDecorations(seed, photos.length, placed, strategy).forEach(function (d) {
+      var s = 'left:' + d.x.toFixed(2) + '%;top:' + d.y.toFixed(2) + '%;width:' + d.w.toFixed(2) + '%;height:' + d.h.toFixed(2) + '%;';
+      if (d.type === 'square') html += '<span class="c2-deco-square" style="' + s + '"></span>';
+      else if (d.type === 'dot') html += '<span class="c2-deco-dot" style="' + s + '"></span>';
+      else if (d.type === 'line') html += '<span class="c2-deco-line" style="' + s + '"></span>';
+      else if (d.type === 'tape') html += '<span class="c2-tape" style="' + s + '"></span>';
+    });
+
+    html += '<div class="c2-title" style="left:' + titleX.toFixed(2) + '%;top:' + titleY.toFixed(2) + '%;">' +
+      '<span class="c2-year">' + esc(String(year).slice(0, 2)) + '</span>' +
+      '<span class="c2-year">' + esc(String(year).slice(2)) + '</span>' +
+      '<span class="c2-recap">RECAP</span></div>';
+
+    html += '<div class="c2-msg" style="left:3.5%;top:78%;width:58%;" contenteditable="true" data-field="msg">' + esc(msg) + '</div>';
+    html += '<div class="c2-handle" style="right:3.5%;top:94.5%;text-align:right;" contenteditable="true" data-field="handle">' + esc(handle) + '</div>';
+
+    html += '</div>';
+    return html;
   }
 
   /* ================= 表单 ================= */
@@ -1147,6 +1517,8 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; heig
     else if (action === 'pickBg') { $('#f_bgImage').click(); }
     else if (action === 'removeBg') { removeBg(); }
     else if (action === 'applyPreset') { applyPreset(parseInt(id, 10)); }
+    else if (action === 'setLayout') { setLayout(el.dataset.layout); }
+    else if (action === 'regenerateLayout') { regenerateLayout(); }
     else if (action.indexOf('goto:') === 0) { show(action.slice(5)); }
   });
 
