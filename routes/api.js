@@ -97,6 +97,23 @@ apiRouter.post('/track', async (req, res) => {
   } catch (err) {}
 });
 
+// POST /api/track-recap —— 2026 总结（recap）PV / 导出埋点
+apiRouter.post('/track-recap', async (req, res) => {
+  res.json({ success: true }); // Respond immediately, work in background
+  try {
+    if (req.cookies?.notrack) return;
+    const token = req.cookies?.[COOKIE_NAME];
+    if (token && verify(token)) return;
+
+    const event = req.body?.event === 'export' ? 'export' : 'view';
+    const visitorId = (req.body?.visitorId || '').toString().slice(0, 64) || null;
+    const ip = req.ip || req.headers['x-forwarded-for']?.split(',')[0]?.trim() || '';
+    const ua = (req.headers['user-agent'] || '').slice(0, 200);
+
+    await supabase.from('recap_events').insert({ event, visitor_id: visitorId, ip, user_agent: ua });
+  } catch (err) {}
+});
+
 // POST /api/subscribe
 apiRouter.post('/subscribe', async (req, res) => {
   try {

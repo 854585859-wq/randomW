@@ -369,6 +369,72 @@ adminRouter.get('/ip-stats', requireAdmin, async (_req, res) => {
   }
 });
 
+// --- 2026 总结（recap）统计：PV / UV / 导出次数 ---
+adminRouter.get('/recap-stats', requireAdmin, async (_req, res) => {
+  try {
+    // 分页拉取全部 recap_events（Supabase 单次最多 1000）
+    let all = [];
+    let from = 0;
+    const BATCH = 1000;
+    while (true) {
+      const { data: batch } = await supabase.from('recap_events')
+        .select('event, visitor_id, ip, created_at')
+        .range(from, from + BATCH - 1).order('id', { ascending: false });
+      if (!batch || batch.length === 0) break;
+      all = all.concat(batch);
+      if (batch.length < BATCH) break;
+      from += BATCH;
+    }
+
+    const views = all.filter(v => v.event === 'view');
+    const exports = all.filter(v => v.event === 'export');
+    const today = beijingDateStr(new Date());
+
+    // UV：优先按 visitor_id 去重，缺失时回退按 ip 去重
+    function uniqVisitors(rows) {
+      const set = new Set();
+      rows.forEach(r => { const k = r.visitor_id || r.ip || ''; if (k) set.add(k); });
+      return set.size;
+    }
+
+    // 近 30 天（北京时间），含空日期补齐
+    const dailyMap = {};
+    all.forEach(v => {
+      if (!v.created_at) return;
+      const d = beijingDateStr(v.created_at);
+      if (!dailyMap[d]) dailyMap[d] = { pv: 0, uvSet: new Set(), exports: 0 };
+      if (v.event === 'view') { dailyMap[d].pv++; dailyMap[d].uvSet.add(v.visitor_id || v.ip || ''); }
+      else if (v.event === 'export') { dailyMap[d].exports++; }
+    });
+    const daily = [];
+    const beijingNow = new Date(Date.now() + BEIJING_OFFSET_MS);
+    for (let i = 29; i >= 0; i--) {
+      const d = new Date(beijingNow);
+      d.setDate(d.getDate() - i);
+      const key = d.toISOString().split('T')[0];
+      const m = dailyMap[key];
+      const uvSet = m ? m.uvSet : new Set();
+      uvSet.delete('');
+      daily.push({ date: key, pv: m ? m.pv : 0, uv: uvSet.size, exports: m ? m.exports : 0 });
+    }
+
+    const todayViews = views.filter(v => v.created_at && beijingDateStr(v.created_at) === today);
+    const todayExports = exports.filter(v => v.created_at && beijingDateStr(v.created_at) === today);
+
+    res.json({
+      pv: views.length,
+      uv: uniqVisitors(views),
+      exports: exports.length,
+      todayPv: todayViews.length,
+      todayUv: uniqVisitors(todayViews),
+      todayExports: todayExports.length,
+      daily,
+    });
+  } catch (err) {
+    res.status(500).json({ error: '读取失败' });
+  }
+});
+
 // --- Feedback (admin) ---
 adminRouter.get('/feedback', requireAdmin, async (_req, res) => {
   try {

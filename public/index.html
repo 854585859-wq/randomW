@@ -71,7 +71,7 @@
 
     <!-- 2026 总结视图：嵌入年度回忆录工具 -->
     <div id="viewRecap" class="hidden">
-      <iframe src="/recap.html" class="recap-frame" title="2026 年度回忆录"></iframe>
+      <iframe id="recapFrame" class="recap-frame" title="2026 年度回忆录"></iframe>
     </div>
 
     <!-- 更多视图 -->
@@ -440,6 +440,7 @@
 
       if (tab === 'calendar') { renderCalendar(); renderList(); }
       if (tab === 'venues') { showVenueList(); }
+      if (tab === 'recap') { const f = document.getElementById('recapFrame'); if (f && !f.dataset.loaded) { f.dataset.loaded = '1'; f.src = '/recap.html'; } }
     }
     function calMode(mode) {
       document.getElementById('viewCalendar').classList.toggle('mode-list', mode === 'list');

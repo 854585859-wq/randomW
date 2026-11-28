@@ -401,6 +401,27 @@
           </div>
         </div>`;
 
+        // 2026 总结（recap）统计：PV / UV / 导出次数
+        try {
+          const r = await api('/api/admin/recap-stats');
+          html += `<div class="card" style="margin-top:1.25rem;">
+            <h3 style="font-weight:500;margin-bottom:0.8rem;font-size:0.9rem;">🎤 2026 总结统计</h3>
+            <div style="display:flex;justify-content:center;gap:2rem;flex-wrap:wrap;text-align:center;">
+              <div><p style="font-size:2.2rem;font-weight:500;">${r.pv}</p><p style="color:var(--ink-50);font-size:0.75rem;">PV（页面访问）</p></div>
+              <div><p style="font-size:2.2rem;font-weight:500;">${r.uv}</p><p style="color:var(--ink-50);font-size:0.75rem;">UV（独立访客）</p></div>
+              <div><p style="font-size:2.2rem;font-weight:500;">${r.exports}</p><p style="color:var(--ink-50);font-size:0.75rem;">导出次数</p></div>
+            </div>
+            <p style="text-align:center;color:var(--ink-50);font-size:0.7rem;margin-top:0.6rem;">今日：PV ${r.todayPv} · UV ${r.todayUv} · 导出 ${r.todayExports}</p>
+            ${r.daily && r.daily.length > 0 ? `
+            <div style="overflow-x:auto;margin-top:1rem;">
+              <table style="font-size:0.72rem;">
+                <thead><tr><th>日期</th><th>PV</th><th>UV</th><th>导出</th></tr></thead>
+                <tbody>${r.daily.filter(d => d.pv > 0 || d.exports > 0).map(d => `<tr><td style="white-space:nowrap;">${d.date}</td><td style="text-align:right;">${d.pv}</td><td style="text-align:right;">${d.uv}</td><td style="text-align:right;">${d.exports}</td></tr>`).join('')}</tbody>
+              </table>
+            </div>` : ''}
+          </div>`;
+        } catch(e) { /* skip recap stats */ }
+
         // Daily stats table
         try {
           const daily = await api('/api/admin/daily-stats?days=30');

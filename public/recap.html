@@ -1418,6 +1418,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; heig
       document.body.appendChild(a); a.click();
       setTimeout(function () { a.remove(); }, 300);
       toast('图片已导出');
+      trackRecap('export');
     }).catch(function (err) {
       console.error(err);
       toast('导出失败，请重试');
@@ -1618,10 +1619,30 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; heig
     setTimeout(renderRecap, 0);
   });
 
+  /* ================= 统计埋点（PV / 导出） ================= */
+  function trackRecap(event) {
+    try {
+      if (localStorage.getItem('notrack')) return;
+      var vid = localStorage.getItem('cr_recap_vid');
+      if (!vid) {
+        vid = (typeof crypto !== 'undefined' && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : 'v' + Date.now() + '-' + Math.random().toString(36).slice(2);
+        localStorage.setItem('cr_recap_vid', vid);
+      }
+      fetch('/api/track-recap', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ event: event, visitorId: vid }),
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
   /* ================= 初始化 ================= */
   buildNav();
   applyPosterPrefs();
   show('recap');
+  trackRecap('view');
 })();
 </script>
 
