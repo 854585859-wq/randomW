@@ -187,6 +187,7 @@ textarea.cr-input { min-height: 84px; resize: vertical; }
   padding: 18px 16px; text-align: center; box-shadow: 4px 4px 0 rgba(42,42,42,.10); }
 .cr-stat b { font-family: var(--cr-serif); font-size: 32px; font-weight: 400; color: var(--cr-accent); display: block; line-height: 1; }
 .cr-stat span { font-size: 0.78rem; color: var(--cr-muted); display: block; margin-top: 6px; }
+.cr-stat-total { grid-column: 1 / -1; }
 
 /* ---- Recap 海报（外壳） ---- */
 .cr-recap-wrap { margin-top: 20px; }
@@ -499,8 +500,8 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; heig
             <input class="cr-input" id="f_venue" type="text" placeholder="如：KSPO DOME">
           </div>
           <div class="cr-field">
-            <label>票价</label>
-            <input class="cr-input" id="f_price" type="text" placeholder="如：₩154,000 / 880 元">
+            <label>票价（元）</label>
+            <input class="cr-input" id="f_price" type="text" placeholder="如：880">
           </div>
         </div>
 
@@ -716,11 +717,16 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; heig
   /* ================= 预览渲染 ================= */
   function renderPreview() {
     var s = computeStats(data.concerts);
+    var totalPrice = data.concerts.reduce(function (sum, c) {
+      var p = parsePrice(c.price);
+      return sum + (isNaN(p) ? 0 : p);
+    }, 0);
     $('#previewStats').innerHTML =
       statCell(s.total, '场演唱会') +
       statCell(s.artists.length, '位艺人/团体') +
       statCell(s.cities.length || 0, '个城市') +
-      statCell(s.venues.length || 0, '个场馆');
+      statCell(s.venues.length || 0, '个场馆') +
+      '<div class="cr-stat cr-stat-total"><b>¥' + formatMoney(totalPrice) + '</b><span>总花费（人民币）</span></div>';
     var list = data.concerts.slice().sort(function (a, b) { return (a.date || '').localeCompare(b.date || ''); });
     $('#previewList').innerHTML = list.map(function (c) {
       return '<div class="cr-card" style="border-left-color:var(--cr-gold);">' +
@@ -731,6 +737,18 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; heig
   }
   function statCell(n, label) {
     return '<div class="cr-stat"><b>' + n + '</b><span>' + label + '</span></div>';
+  }
+  function parsePrice(s) {
+    if (s == null) return NaN;
+    var m = String(s).match(/(\d[\d,]*)(\.\d+)?/);
+    return m ? parseFloat(m[0].replace(/,/g, '')) : NaN;
+  }
+  function formatMoney(n) {
+    if (n == null || isNaN(n)) n = 0;
+    var v = Math.round(n * 100) / 100;
+    var parts = String(v).split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return parts.join('.');
   }
 
   /* ================= Recap 渲染（照片 dump · 黑白红拼贴） ================= */
