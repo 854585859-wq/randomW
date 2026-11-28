@@ -493,9 +493,15 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; heig
           </div>
         </div>
 
-        <div class="cr-field">
-          <label>演出场馆</label>
-          <input class="cr-input" id="f_venue" type="text" placeholder="如：KSPO DOME">
+        <div class="cr-grid-2">
+          <div class="cr-field">
+            <label>演出场馆</label>
+            <input class="cr-input" id="f_venue" type="text" placeholder="如：KSPO DOME">
+          </div>
+          <div class="cr-field">
+            <label>票价</label>
+            <input class="cr-input" id="f_price" type="text" placeholder="如：₩154,000 / 880 元">
+          </div>
         </div>
 
         <div class="cr-field">
@@ -698,6 +704,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; heig
           '<span class="cr-c-date">' + fmtDate(c.date) + '</span></div>' +
           (c.tour ? '<div style="font-size:14px;color:var(--cr-ink-2);">' + esc(c.tour) + '</div>' : '') +
           (meta ? '<div class="cr-c-meta">' + esc(meta) + '</div>' : '') +
+          (c.price ? '<div style="font-size:14px;font-weight:600;">票价 ' + esc(c.price) + '</div>' : '') +
         '</div>' +
         '<div class="cr-c-actions">' +
           '<button class="cr-icon-btn" data-action="edit" data-id="' + c.id + '" title="编辑">✎</button>' +
@@ -719,7 +726,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; heig
       return '<div class="cr-card" style="border-left-color:var(--cr-gold);">' +
         '<div class="cr-c-main"><div class="cr-c-top"><span class="cr-c-artist">' + esc(c.artist || '（未命名）') + '</span>' +
         '<span class="cr-c-date">' + fmtDate(c.date) + '</span></div>' +
-        '<div class="cr-c-meta">' + esc([c.city, c.venue].filter(Boolean).join(' · ')) + '</div></div></div>';
+        '<div class="cr-c-meta">' + esc([c.city, c.venue].filter(Boolean).join(' · ')) + (c.price ? ' · 票价 ' + esc(c.price) : '') + '</div></div></div>';
     }).join('');
   }
   function statCell(n, label) {
@@ -1266,6 +1273,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; heig
       $('#f_date').value = c.date || '';
       $('#f_city').value = c.city || '';
       $('#f_venue').value = c.venue || '';
+      $('#f_price').value = c.price || '';
       $('#f_remark').value = c.remark || '';
       if (c.photo) { photoDataUrl = c.photo; showPhotoPreview(); }
     } else {
@@ -1300,6 +1308,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; heig
       date: date,
       city: $('#f_city').value.trim(),
       venue: $('#f_venue').value.trim(),
+      price: $('#f_price').value.trim(),
       photo: photoDataUrl,
       remark: $('#f_remark').value.trim()
     };
