@@ -99,19 +99,20 @@ apiRouter.post('/track', async (req, res) => {
 
 // POST /api/track-recap —— 2026 总结（recap）PV / 导出埋点
 apiRouter.post('/track-recap', async (req, res) => {
-  res.json({ success: true }); // Respond immediately, work in background
   try {
-    if (req.cookies?.notrack) return;
+    if (req.cookies?.notrack) return res.json({ success: true });
     const token = req.cookies?.[COOKIE_NAME];
-    if (token && verify(token)) return;
+    if (token && verify(token)) return res.json({ success: true });
 
     const event = req.body?.event === 'export' ? 'export' : 'view';
     const visitorId = (req.body?.visitorId || '').toString().slice(0, 64) || null;
     const ip = req.ip || req.headers['x-forwarded-for']?.split(',')[0]?.trim() || '';
     const ua = (req.headers['user-agent'] || '').slice(0, 200);
 
+    // 先落库再响应，避免 serverless 在响应后回收进程导致埋点丢失
     await supabase.from('recap_events').insert({ event, visitor_id: visitorId, ip, user_agent: ua });
   } catch (err) {}
+  res.json({ success: true });
 });
 
 // POST /api/subscribe
