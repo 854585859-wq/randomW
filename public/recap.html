@@ -676,8 +676,12 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; heig
     var artists = uniq(sorted.map(function (c) { return (c.artist || '').trim(); }).filter(Boolean));
     var cities = uniq(sorted.map(function (c) { return (c.city || '').trim(); }).filter(Boolean));
     var venues = uniq(sorted.map(function (c) { return (c.venue || '').trim(); }).filter(Boolean));
+    var totalPrice = list.reduce(function (sum, c) {
+      var p = parsePrice(c.price);
+      return sum + (isNaN(p) ? 0 : p);
+    }, 0);
 
-    return { total: total, artists: artists, cities: cities, venues: venues, sorted: sorted };
+    return { total: total, artists: artists, cities: cities, venues: venues, sorted: sorted, totalPrice: totalPrice };
   }
   function uniq(arr) { return arr.filter(function (v, i) { return arr.indexOf(v) === i; }); }
 
@@ -903,8 +907,9 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; heig
     var poster = data.poster || {};
     var eyebrow = poster.eyebrow || 'MY CONCERT RECAP';
     var handle = (poster.handle == null) ? '@今天也想看演唱会' : poster.handle;
+    var priceTxt = s.totalPrice > 0 ? '花了 ¥' + formatMoney(s.totalPrice) + '。' : '';
     var defaultMsg = '2026 年，' + s.total + ' 场演唱会，' + s.artists.length + ' 位艺人、' + s.cities.length + ' 座城市。' +
-      (artistsTxt ? '看了 ' + artistsTxt + '，' : '') + '谢谢音乐，谢谢每一次奔赴。';
+      (artistsTxt ? '看了 ' + artistsTxt + '，' : '') + priceTxt + '谢谢音乐，谢谢每一次奔赴。';
     var msg = (poster.msg && poster.msg.trim()) ? poster.msg : defaultMsg;
 
     var textColor = poster.textColor || '#E60012';
@@ -1230,8 +1235,9 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; heig
     var title = poster.title || year;
     var subtitle = (poster.subtitle == null) ? 'RECAP' : poster.subtitle;
     var artistsTxt = s.artists.join('、');
+    var priceTxt = s.totalPrice > 0 ? '花了 ¥' + formatMoney(s.totalPrice) + '。' : '';
     var defaultMsg = year + ' 年，' + s.total + ' 场演唱会，' + s.artists.length + ' 位艺人、' + s.cities.length + ' 座城市。' +
-      (artistsTxt ? '看了 ' + artistsTxt + '，' : '') + '谢谢音乐，谢谢每一次奔赴。';
+      (artistsTxt ? '看了 ' + artistsTxt + '，' : '') + priceTxt + '谢谢音乐，谢谢每一次奔赴。';
     var msg = (poster.msg && poster.msg.trim()) ? poster.msg : defaultMsg;
 
     var titleX = strategy.titleX;
