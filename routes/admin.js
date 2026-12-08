@@ -67,45 +67,49 @@ adminRouter.post('/concerts', requireAdmin, async (req, res) => {
     } else {
       await supabase.from('concerts').insert(data);
 
-      // Notify subscribers for new concerts
-      try {
-        const { data: subs } = await supabase.from('subscriptions').select('*');
-        const matching = (subs || []).filter(s =>
-          artist.toLowerCase().includes(s.artist.toLowerCase()) ||
-          s.artist.toLowerCase().includes(artist.toLowerCase())
-        );
-        console.log(`Found ${matching.length} subscribers for ${artist}`);
-        const dateStr = endDate ? `${date} → ${endDate}` : date;
+      // 只推送未来的演出：过去日期的新增不触发订阅邮件
+      const today = new Date().toISOString().split('T')[0];
+      if (date && date >= today) {
+        // Notify subscribers for new concerts
+        try {
+          const { data: subs } = await supabase.from('subscriptions').select('*');
+          const matching = (subs || []).filter(s =>
+            artist.toLowerCase().includes(s.artist.toLowerCase()) ||
+            s.artist.toLowerCase().includes(artist.toLowerCase())
+          );
+          console.log(`Found ${matching.length} subscribers for ${artist}`);
+          const dateStr = endDate ? `${date} → ${endDate}` : date;
 
-        // 每 20 个收件人打包成一封 BCC 批量发送，避免 QQ 邮箱限流
-        const BATCH_SIZE = 20;
-        for (let i = 0; i < matching.length; i += BATCH_SIZE) {
-          const batch = matching.slice(i, i + BATCH_SIZE);
-          const recipients = batch.map(s => s.email);
-          const result = await sendSubscriptionBatch({
-            recipients, artist, dateStr, venueName, description: description || '',
-          });
-          // 记录每个收件人的状态
-          for (const s of batch) {
-            try {
-              await supabase.from('sent_emails').insert({
-                email: s.email, artist: s.artist, concert_artist: artist,
-                concert_date: dateStr, venue_name: venueName,
-                type: result.success ? 'subscription' : 'subscription_failed',
-              });
-            } catch {}
+          // 每 20 个收件人打包成一封 BCC 批量发送，避免 QQ 邮箱限流
+          const BATCH_SIZE = 20;
+          for (let i = 0; i < matching.length; i += BATCH_SIZE) {
+            const batch = matching.slice(i, i + BATCH_SIZE);
+            const recipients = batch.map(s => s.email);
+            const result = await sendSubscriptionBatch({
+              recipients, artist, dateStr, venueName, description: description || '',
+            });
+            // 记录每个收件人的状态
+            for (const s of batch) {
+              try {
+                await supabase.from('sent_emails').insert({
+                  email: s.email, artist: s.artist, concert_artist: artist,
+                  concert_date: dateStr, venue_name: venueName,
+                  type: result.success ? 'subscription' : 'subscription_failed',
+                });
+              } catch {}
+            }
+            // 批次之间间隔 2 秒，进一步降低限流风险
+            if (i + BATCH_SIZE < matching.length) {
+              await new Promise(r => setTimeout(r, 2000));
+            }
           }
-          // 批次之间间隔 2 秒，进一步降低限流风险
-          if (i + BATCH_SIZE < matching.length) {
-            await new Promise(r => setTimeout(r, 2000));
+          if (matching.length > 0) {
+            await supabase.from('subscriptions').delete().in('id', matching.map(s => s.id));
+            console.log(`Sent ${matching.length} emails, cleared subscriptions`);
           }
+        } catch (e) {
+          console.error('Subscription notify error:', e.message);
         }
-        if (matching.length > 0) {
-          await supabase.from('subscriptions').delete().in('id', matching.map(s => s.id));
-          console.log(`Sent ${matching.length} emails, cleared subscriptions`);
-        }
-      } catch (e) {
-        console.error('Subscription notify error:', e.message);
       }
     }
     res.json({ success: true });

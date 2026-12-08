@@ -89,7 +89,7 @@ export async function syncKspo({ dryRun = false } = {}) {
 
   const today = todayKST();
   const toAdd = events.filter(e => !existingKeys.has(`${e.venueId}|${e.date}`));
-  // 未来演出：只提醒、不自动入库（站长手动翻译成合适语言后再加）；历史演出：自动补
+  // 未来演出：只提醒、不自动入库（站长手动翻译成合适语言后再加）；历史演出：自动补、不再推送
   const futureEvents = toAdd.filter(e => e.date >= today);
   const pastEvents = toAdd.filter(e => e.date < today);
   const result = { total: events.length, addedPast: pastEvents.length, future: futureEvents.length, added: [] };
@@ -118,12 +118,6 @@ export async function syncKspo({ dryRun = false } = {}) {
       const lines = shown.map(e => `• ${e.date}${e.end && e.end !== e.date ? ' → ' + e.end : ''}  ${e.title} @ ${nameById[e.venueId] || ''}`).join('\n');
       const more = futureEvents.length > 40 ? `\n…等共 ${futureEvents.length} 场` : '';
       await notify(`🆕 奥林匹克公园发现 ${futureEvents.length} 场未来演出（未入库，请确认后手动添加）`, lines + more);
-    }
-    if (pastEvents.length > 0) {
-      const shown = pastEvents.slice(0, 40);
-      const lines = shown.map(e => `• ${e.date}${e.end && e.end !== e.date ? ' → ' + e.end : ''}  ${e.title} @ ${nameById[e.venueId] || ''}`).join('\n');
-      const more = pastEvents.length > 40 ? `\n…等共 ${pastEvents.length} 场` : '';
-      await notify(`🎤 奥林匹克公园新增 ${pastEvents.length} 场历史演出`, lines + more);
     }
   }
 

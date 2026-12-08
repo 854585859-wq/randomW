@@ -92,7 +92,7 @@ export async function syncKuhj({ dryRun = false } = {}) {
 
   const today = todayKST();
   const toAdd = events.filter(e => !existingDates.has(e.date));
-  // 未来演出：只提醒、不自动入库（站长手动翻译成合适语言后再加）；历史演出：自动补
+  // 未来演出：只提醒、不自动入库（站长手动翻译成合适语言后再加）；历史演出：自动补、不再推送
   const futureEvents = toAdd.filter(e => e.date >= today);
   const pastEvents = toAdd.filter(e => e.date < today);
 
@@ -125,10 +125,6 @@ export async function syncKuhj({ dryRun = false } = {}) {
     if (futureEvents.length > 0) {
       const lines = futureEvents.map(e => `• ${e.date}${e.end ? ' → ' + e.end : ''}  ${e.name}`).join('\n');
       await notify(`🆕 高丽大化汀发现 ${futureEvents.length} 场未来演出（未入库，请确认后手动添加）`, lines);
-    }
-    if (pastEvents.length > 0) {
-      const lines = pastEvents.map(e => `• ${e.date}${e.end ? ' → ' + e.end : ''}  ${e.name}`).join('\n');
-      await notify(`🎤 高丽大化汀新增 ${pastEvents.length} 场历史演出`, lines);
     }
   }
 
