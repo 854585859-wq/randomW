@@ -65,16 +65,18 @@ export async function syncKspo({ dryRun = false } = {}) {
     }))));
   }
 
-  // 汇总：按 evtSeq 去重，只留收录场馆
+  // 汇总：同一场馆同一天基本不可能有两场演出，按「场馆+日期」二次判重
+  // （evtSeq 可能因 plcCd 不同而重复，单按 evtSeq 去重会漏掉同一场演出），只留收录场馆
   const seen = new Set();
   const events = [];
   for (const arr of pages) {
     for (const ev of arr) {
       if (!ev || !ev.beginDt || ev.delYn === 'Y') continue;
-      if (seen.has(ev.evtSeq)) continue;
       const venueId = VENUE_ID_BY_PLC[String(ev.plcCd || '').trim()];
       if (!venueId) continue;
-      seen.add(ev.evtSeq);
+      const key = `${venueId}|${ev.beginDt}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
       events.push({ no: ev.evtSeq, title: ev.title, date: ev.beginDt, end: ev.endDt, venueId });
     }
   }

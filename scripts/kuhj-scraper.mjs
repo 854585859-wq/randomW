@@ -78,11 +78,15 @@ export async function syncKuhj({ dryRun = false } = {}) {
   }
 
   const seen = new Set();
+  const seenDates = new Set();
   const events = [];
   for (const html of pages) {
     for (const ev of parsePage(html)) {
       if (seen.has(ev.no)) continue;
       seen.add(ev.no);
+      // 同一日期基本不可能有两场演出：按日期二次判重
+      if (seenDates.has(ev.date)) continue;
+      seenDates.add(ev.date);
       events.push(ev);
     }
   }

@@ -45,10 +45,14 @@ export async function syncMhlive({ dryRun = false } = {}) {
   for (let p = 1; p < totalPages; p++) pages.push(await fetchPage(p));
 
   const events = [];
+  const seenDates = new Set();
   for (const pg of pages) {
     for (const c of pg.content || []) {
       const date = kstDate(c.fromPeriodDate);
       if (!date) continue;
+      // 同一日期基本不可能有两场演出：按日期二次判重，避免接口重复返回导致重复入库/推送
+      if (seenDates.has(date)) continue;
+      seenDates.add(date);
       const end = kstDate(c.toPeriodDate);
       events.push({ title: c.title, date, end });
     }
